@@ -132,37 +132,98 @@ public sealed class MarketTracker
         {
             return;
         }
-        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         lock (_lock)
         {
-            foreach (var group in entries.Where(e => e.UnitPriceSilver > 0).GroupBy(e => (Id: ItemId(e), Q: Math.Max(1, e.QualityLevel))))
-            {
-                var key = $"{group.Key.Id}|{group.Key.Q}|{City}";
-                if (!_live.TryGetValue(key, out var price))
-                {
-                    price = new LivePrice();
-                    _live[key] = price;
-                }
-                // depth: amount at every price level (up to 20 levels), so the page can tell how many can really be bought/sold
-                var levels = group.GroupBy(e => e.UnitPriceSilver / FixPoint)
-                    .Select(l => new[] { (long) l.Key, (long) l.Sum(e => e.Amount) });
-                if (isBuy)
-                {
-                    price.BL = levels.OrderByDescending(l => l[0]).Take(20).ToArray();
-                    price.B = price.BL[0][0];
-                    price.BA = (int) price.BL[0][1];
-                }
-                else
-                {
-                    price.SL = levels.OrderBy(l => l[0]).Take(20).ToArray();
-                    price.S = price.SL[0][0];
-                    price.SA = (int) price.SL[0][1];
-                }
-                price.T = now;
-            }
+            UpdateLevels(City, entries, isBuy, fromFeed: false);
             _dirty.Add("live");
         }
         ScheduleSave();
+    }
+
+    /// <summary>
+    /// Orders other players' Data Clients just uploaded (public AODP feed): same shape as a market window page.
+    /// Saved quietly once a minute; the page is told at most every 5 minutes.
+    /// </summary>
+    public void FeedListing(string city, IEnumerable<AuctionEntry> entries, bool isBuy)
+    {
+        lock (_lock)
+        {
+            UpdateLevels(city, entries, isBuy, fromFeed: true);
+            _feedDirty = true;
+        }
+    }
+
+    private bool _feedDirty;
+    private DateTime _feedNotified = DateTime.MinValue;
+
+    /// <summary>Called by a 1-minute timer: writes feed data, never more than one page reload per 5 minutes.</summary>
+    public void FlushFeed()
+    {
+        lock (_lock)
+        {
+            if (!_feedDirty)
+            {
+                return;
+            }
+            _feedDirty = false;
+            // feed data goes stale fast: keep a day of it
+            var dayAgo = DateTimeOffset.UtcNow.AddDays(-1).ToUnixTimeMilliseconds();
+            foreach (var key in _live.Where(x => (x.Value.SF || x.Value.BF) && x.Value.T < dayAgo).Select(x => x.Key).ToList())
+            {
+                _live.Remove(key);
+            }
+            // keep the page file small (~2-3 MB): at most 20 000 feed entries, newest first
+            const int MaxFeed = 20_000;
+            var feed = _live.Where(x => x.Value.SF || x.Value.BF).ToList();
+            if (feed.Count > MaxFeed)
+            {
+                foreach (var old in feed.OrderByDescending(x => x.Value.T).Skip(MaxFeed))
+                {
+                    _live.Remove(old.Key);
+                }
+            }
+            Write("live", "LIVE", _live);
+        }
+        if (DateTime.UtcNow - _feedNotified > TimeSpan.FromMinutes(5))
+        {
+            _feedNotified = DateTime.UtcNow;
+            Changed?.Invoke("live");
+        }
+    }
+
+    /// <summary>Replaces one side (sell offers / buy requests) of every item+quality in the list with its price levels.</summary>
+    private void UpdateLevels(string city, IEnumerable<AuctionEntry> entries, bool isBuy, bool fromFeed)
+    {
+        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        foreach (var group in entries.Where(e => e.UnitPriceSilver > 0).GroupBy(e => (Id: ItemId(e), Q: Math.Max(1, e.QualityLevel))))
+        {
+            var key = $"{group.Key.Id}|{group.Key.Q}|{city}";
+            if (!_live.TryGetValue(key, out var price))
+            {
+                price = new LivePrice();
+                _live[key] = price;
+            }
+            // depth: amount at every price level (up to 20 levels), so the page can tell how many can really be bought/sold
+            var levels = group.GroupBy(e => e.UnitPriceSilver / FixPoint)
+                .Select(l => new[] { (long) l.Key, (long) l.Sum(e => e.Amount) });
+            if (isBuy)
+            {
+                price.BL = levels.OrderByDescending(l => l[0]).Take(20).ToArray();
+                price.B = price.BL[0][0];
+                price.BA = (int) price.BL[0][1];
+                price.BT = now;
+                price.BF = fromFeed;
+            }
+            else
+            {
+                price.SL = levels.OrderBy(l => l[0]).Take(20).ToArray();
+                price.S = price.SL[0][0];
+                price.SA = (int) price.SL[0][1];
+                price.ST = now;
+                price.SF = fromFeed;
+            }
+            price.T = now;
+        }
     }
 
     /// <summary>The player's own open sell offers / buy requests at the current market.</summary>
@@ -324,8 +385,13 @@ public sealed class MarketTracker
         public long[][]? SL { get; set; }
         /// <summary>Buy requests by price level, highest first: [price, amount].</summary>
         public long[][]? BL { get; set; }
-        /// <summary>Unix ms when seen.</summary>
+        /// <summary>Unix ms when seen (latest side); ST / BT per side.</summary>
         public long T { get; set; }
+        public long ST { get; set; }
+        public long BT { get; set; }
+        /// <summary>That side came from other players' uploads (AODP feed), not from this game window.</summary>
+        public bool SF { get; set; }
+        public bool BF { get; set; }
     }
 
     public sealed class Order

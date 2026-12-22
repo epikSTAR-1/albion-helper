@@ -290,6 +290,8 @@ for(const n of ['vaults','live','orders','journal','destiny']) document.write(`<
   </div>
   <div class="setbox">
     <div class="t">Дані</div>
+    <label><input type="checkbox" id="sFeed"> Брати кількості лотів від інших гравців</label>
+    <p class="dim">Коли хтось з Albion Data Client відкриває товар на ринку, ці лоти (ціни й кількості) приходять і сюди — так видно «в наявності N шт · від гравців» навіть у містах, де ти не був. Тільки читання, трафік мізерний (~100 КБ за хвилину). Дані старші за добу видаляються.</p>
     <p class="dim">Склад, ордери, журнал, мастерки й налаштування зберігаються тільки на цьому комп'ютері, у твоєму профілі Windows. Якщо програму скачає друг — у нього все буде своє.</p>
     <div class="r"><button class="sec" id="sFolder">Відкрити папку з моїми даними</button><button class="sec" id="sCache">Очистити кеш цін</button><button class="sec" id="sReset">Скинути фільтри</button></div>
   </div>
@@ -458,10 +460,11 @@ new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('hdr'
 
 // ---------- network ----------
 let last=0;
-// answers are reused: sales history changes once a day (keep 60 min), prices keep 2 min — repeat searches are instant
+// answers are reused: sales history changes once a day (keep 60 min), prices keep 30 min — repeat searches are instant;
+// fresher in-game / other players' data is laid over cached prices on every search (applyLive), «Очистити кеш цін» forces a reload
 const CACHE=new Map();
-async function get(url){
-  const ttl=url.includes('/history/')?60*60e3:2*60e3, hit=CACHE.get(url);
+async function get(url,maxAge){
+  const ttl=maxAge??(url.includes('/history/')?60*60e3:30*60e3), hit=CACHE.get(url);
   if(hit&&Date.now()-hit.t<ttl) return structuredClone(hit.data);
   const data=await fetchApi(url);
   CACHE.set(url,{t:Date.now(),data:structuredClone(data)});
@@ -501,18 +504,21 @@ function applyLive(rows,ids,onlyQ){
     const [id,q,city]=key.split('|'); if(!want.has(id)||(onlyQ&&q!==onlyQ)) continue;
     let r=byKey.get(key);
     if(!r){ r={item_id:id,quality:+q,city,sell_price_min:0,sell_price_min_date:'0001-01-01T00:00:00',buy_price_max:0,buy_price_max_date:'0001-01-01T00:00:00'}; rows.push(r); byKey.set(key,r) }
-    const t=apiDate(l.T);
-    // sl/bl: [price, amount] levels the market window showed (only for in-game data; public prices have no amounts)
-    if(l.S&&t>r.sell_price_min_date){r.sell_price_min=l.S;r.sell_price_min_date=t;r.live=1;r.sl=l.SL||(l.SA?[[l.S,l.SA]]:null);used++}
-    if(l.B&&t>r.buy_price_max_date){r.buy_price_max=l.B;r.buy_price_max_date=t;r.live=1;r.bl=l.BL||(l.BA?[[l.B,l.BA]]:null);used++}
+    // sl/bl: [price, amount] levels a market window showed — this game (live) or other players' uploads (feed, SF/BF)
+    const ts=apiDate(l.ST||l.T), tb=apiDate(l.BT||l.T);
+    if(l.S&&ts>r.sell_price_min_date){r.sell_price_min=l.S;r.sell_price_min_date=ts;r.live=l.SF?0:1;r.feed=l.SF?1:0;r.sl=l.SL||(l.SA?[[l.S,l.SA]]:null);used++}
+    if(l.B&&tb>r.buy_price_max_date){r.buy_price_max=l.B;r.buy_price_max_date=tb;r.live=l.BF?r.live:1;r.bfeed=l.BF?1:0;r.bl=l.BL||(l.BA?[[l.B,l.BA]]:null);used++}
+    if(r.sl) r.sl.feed=!!l.SF; if(r.bl) r.bl.feed=!!l.BF;
   }
   if(used) liveUsed+=used;
   return rows;
 }
 // how many units are offered at or below a price / wanted at or above a price (null = unknown)
-const stockUpTo=(sl,max)=>sl?sl.reduce((s,[p,a])=>p<=max?s+a:s,0):null;
-const wantDownTo=(bl,min)=>bl?bl.reduce((s,[p,a])=>p>=min?s+a:s,0):null;
-const stockTag=(n,what='в наявності')=>n==null?'':`<br><span class="tag ${n>0?'good':'bad'}" title="Пораховано з ринку в грі, коли ти відкривав цей товар (перша сторінка лотів)">${what} ${fmt(n)} шт · з гри</span>`;
+// the count remembers its source (sl.feed) so the tag can say where it came from
+const withSrc=(n,lv)=>n==null?null:Object.assign(new Number(n),{feed:!!lv.feed});
+const stockUpTo=(sl,max)=>sl?withSrc(sl.reduce((s,[p,a])=>p<=max?s+a:s,0),sl):null;
+const wantDownTo=(bl,min)=>bl?withSrc(bl.reduce((s,[p,a])=>p>=min?s+a:s,0),bl):null;
+const stockTag=(n,what='в наявності')=>n==null?'':`<br><span class="tag ${+n>0?'good':'bad'}" title="${n.feed?'З ринку, який нещодавно відкривав інший гравець з Albion Data Client (перша сторінка лотів)':'З ринку в грі, коли ти відкривав цей товар (перша сторінка лотів)'}">${what} ${fmt(+n)} шт · ${n.feed?'від гравців':'з гри'}</span>`;
 let liveUsed=0;
 let NAMES=null, IDX={};
 async function items(){
@@ -902,7 +908,7 @@ async function watchRows(ids,force){
   // public prices at most every 4 minutes; in-game prices (LIVE) are applied on every check
   if(force||!watchCache||Date.now()-watchCache.t>4*60e3||ids.some(id=>!watchCache.ids.has(id))){
     const base=API+'/prices/', suffix='.json?locations='+MARKETS.map(encodeURIComponent).join(','), rows=[];
-    for(const part of batches(ids,base,suffix)) rows.push(...await get(base+part.map(encodeURIComponent).join(',')+suffix));
+    for(const part of batches(ids,base,suffix)) rows.push(...await get(base+part.map(encodeURIComponent).join(',')+suffix,force?0:4*60e3));
     watchCache={t:Date.now(),ids:new Set(ids),rows};
   }
   return applyLive(watchCache.rows.map(r=>({...r})),ids,null);
@@ -921,7 +927,7 @@ async function checkWatch(silent,force){
       w.now=c?{price:c.price,city:c.city,q:c.q,age:ageH(c.date),live:!!c.live,n:c.n}:null;
       const ok=c&&(buy?c.price<=w.price:c.price>=w.price);
       if(!ok){w.hit=null;continue}
-      if(w.hit==null||(buy?c.price<w.hit:c.price>w.hit)){w.hit=c.price;hits.push(`${w.name}: ${buy?'продають':'купують'} по ${fmt(c.price)} у ${c.city}${c.n?` (${fmt(c.n)} шт)`:''}`)}
+      if(w.hit==null||(buy?c.price<w.hit:c.price>w.hit)){w.hit=c.price;hits.push(`${w.name}: ${buy?'продають':'купують'} по ${fmt(c.price)} у ${c.city}${+c.n?` (${fmt(+c.n)} шт)`:''}`)}
     }
     saveWatch(); if(tab==='watch') renderW();
     if(hits.length){
@@ -964,13 +970,13 @@ $('sWatchEvery').onchange=()=>{setWatchEvery(+$('sWatchEvery').value); say('Ст
 function showAppSettings(s){
   $('sAuto').checked=s.Autostart; $('sClient').checked=s.StartDataClient; $('sSound').checked=s.AlertSound;
   $('firstRun').hidden=!!s.Asked;
-  $('sUpd').checked=s.CheckUpdates; $('sVersion').textContent='версія '+s.Version;
+  $('sUpd').checked=s.CheckUpdates; $('sFeed').checked=s.LiveFeed; $('sVersion').textContent='версія '+s.Version;
   $('sClient').disabled=!s.DataClientInstalled; $('sClient').parentElement.classList.toggle('off',!s.DataClientInstalled);
   $('sClientNote').textContent=s.DataClientInstalled
     ?'Він ділиться цінами з ринку з усіма гравцями — завдяки цьому публічні ціни свіжіші, зокрема для тебе.'
     :'Albion Data Client не встановлено — програма працює й без нього (ціни беруться з публічних даних і з ринку в грі).';
 }
-const sendAppSettings=()=>toHost('settings:'+JSON.stringify({Autostart:$('sAuto').checked,StartDataClient:$('sClient').checked,AlertSound:$('sSound').checked,CheckUpdates:$('sUpd').checked,Asked:true}));
+const sendAppSettings=()=>toHost('settings:'+JSON.stringify({Autostart:$('sAuto').checked,StartDataClient:$('sClient').checked,AlertSound:$('sSound').checked,CheckUpdates:$('sUpd').checked,LiveFeed:$('sFeed').checked,Asked:true}));
 let updInfo=null;
 function onUpdate(u){
   if(u.none){ say('У тебе найновіша версія ('+u.version+').'); return }
@@ -980,7 +986,7 @@ function onUpdate(u){
 $('updGo').onclick=()=>{ $('updGo').disabled=true; toHost('doupdate') };
 $('updNotes').onclick=()=>{ if(updInfo?.notes) alert('Що нового у '+updInfo.version+':\n\n'+updInfo.notes); else toHost('openreleases') };
 $('updLater').onclick=()=>{ $('updBar').hidden=true };
-$('sUpd').onchange=()=>{ sendAppSettings(); say('Збережено.') };
+$('sUpd').onchange=$('sFeed').onchange=()=>{ sendAppSettings(); say('Збережено.') };
 $('sUpdCheck').onclick=()=>{ if(HOST){ toHost('checkupdate'); say('Перевіряю…') } else say('Оновлення працюють тільки у вікні Albion Helper.',1) };
 $('sUpdPage').onclick=()=>{ if(HOST) toHost('openreleases'); else window.open('https://github.com/epikSTAR-1/albion-helper/releases') };
 $('frYes').onclick=()=>{$('sAuto').checked=true; sendAppSettings(); say('Готово: Albion Helper запускатиметься разом з Windows, тихо в треї.')};
@@ -992,7 +998,7 @@ $('sCache').onclick=()=>{CACHE.clear(); watchCache=null; say('Кеш цін оч
 $('sReset').onclick=()=>{ if(!confirm('Повернути фільтри всіх вкладок до стандартних? Пресети, стеження й мастерки залишаться.')) return;
   localStorage.removeItem('ao_cfg'); location.reload() };
 if(HOST) toHost('getsettings');
-else { $('sBrowser').hidden=false; for(const id of ['sAuto','sClient','sSound','sUpd']){ $(id).disabled=true; $(id).parentElement.classList.add('off') } $('sTest').hidden=$('sFolder').hidden=true }
+else { $('sBrowser').hidden=false; for(const id of ['sAuto','sClient','sSound','sUpd','sFeed']){ $(id).disabled=true; $(id).parentElement.classList.add('off') } $('sTest').hidden=$('sFolder').hidden=true }
 
 let resV=[],sortV={k:'total',d:-1};
 async function runVault(c){

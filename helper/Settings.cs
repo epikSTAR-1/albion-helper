@@ -20,6 +20,8 @@ public sealed class Settings
     public bool AlertSound { get; set; } = true;
     /// <summary>Look for a new version on GitHub at start and every 6 hours.</summary>
     public bool CheckUpdates { get; set; } = true;
+    /// <summary>Listen to other players' market uploads (AODP feed) for amounts in cities the player hasn't opened.</summary>
+    public bool LiveFeed { get; set; } = true;
     /// <summary>First launch already asked about autostart.</summary>
     public bool Asked { get; set; }
 
@@ -90,5 +92,5 @@ public sealed class Settings
         }
     }
 
-    public string ToJson() => JsonSerializer.Serialize(new { Autostart, StartDataClient, AlertSound, CheckUpdates, Asked, DataClientInstalled, Version = Updater.CurrentText });
+    public string ToJson() => JsonSerializer.Serialize(new { Autostart, StartDataClient, AlertSound, CheckUpdates, LiveFeed, Asked, DataClientInstalled, Version = Updater.CurrentText });
 }

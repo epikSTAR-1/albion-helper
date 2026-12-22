@@ -120,6 +120,26 @@ internal static class Program
         });
 
         market.Changed += what => window.BeginInvoke(() => window.Notify(what));
+
+        // other players' market uploads (amounts in cities the player hasn't opened); written once a minute
+        OrderFeed? feed = null;
+        void ApplyFeed()
+        {
+            if (settings.LiveFeed && feed is null)
+            {
+                feed = new OrderFeed(market);
+                feed.Start();
+            }
+            else if (!settings.LiveFeed && feed is not null)
+            {
+                feed.Dispose();
+                feed = null;
+            }
+        }
+        ApplyFeed();
+        using var feedTimer = new System.Windows.Forms.Timer { Interval = 60_000 };
+        feedTimer.Tick += (_, _) => Task.Run(market.FlushFeed);
+        feedTimer.Start();
         destinyChanged = what => window.BeginInvoke(() => window.Notify(what));
         window.PageAlert += text =>
         {
@@ -183,6 +203,8 @@ internal static class Program
                     if (r.TryGetProperty("AlertSound", out var s)) settings.AlertSound = s.GetBoolean();
                     if (r.TryGetProperty("Asked", out var q)) settings.Asked = q.GetBoolean();
                     if (r.TryGetProperty("CheckUpdates", out var u)) settings.CheckUpdates = u.GetBoolean();
+                    if (r.TryGetProperty("LiveFeed", out var lf)) settings.LiveFeed = lf.GetBoolean();
+                    ApplyFeed();
                     settings.Save();
                     settings.ApplyAutostart();
                     settings.StartDataClientIfWanted();
