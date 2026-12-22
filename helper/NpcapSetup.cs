@@ -11,7 +11,7 @@ namespace AlbionHelper;
 /// </summary>
 public sealed partial class NpcapSetup : Form
 {
-    private const string Site = "https://npcap.com/";
+    private const string NpcapSite = "https://npcap.com/";
     private const string Signer = "Nmap Software LLC";
     private readonly Label _text = new() { Dock = DockStyle.Top, Height = 150, Padding = new Padding(0, 0, 0, 8) };
     private readonly ProgressBar _bar = new() { Dock = DockStyle.Top, Height = 18, Visible = false };
@@ -70,13 +70,13 @@ public sealed partial class NpcapSetup : Form
             Say("Шукаю останню версію на npcap.com…");
             using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
             http.DefaultRequestHeaders.UserAgent.ParseAdd("AlbionHelper/" + Updater.CurrentText);
-            var page = await http.GetStringAsync(Site);
+            var page = await http.GetStringAsync(NpcapSite);
             var link = InstallerLink().Match(page);
             if (!link.Success)
             {
                 throw new InvalidDataException("на сайті не знайшов посилання на інсталятор");
             }
-            var url = Site + link.Value;
+            var url = NpcapSite + link.Value;
 
             Say("Завантажую " + Path.GetFileName(url) + "…");
             using (var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead))
