@@ -1,3 +1,46 @@
+Albion Helper — market helper for Albion Online (Europe server)
+(Українська версія — нижче. The app language can be switched in ⚙ Settings.)
+
+WHAT IT DOES
+- Transport: what to buy in one city and sell in another (weight, mount, bag, pie included).
+- Cheap gear: items listed far below their usual price.
+- My bank: what in your bank is worth selling, and where. Recorded automatically when you open a bank in the game.
+- Trip: a ready shopping list for one trip within your budget and weight.
+- Crafting: what is profitable to craft.
+- My orders: whether you have been outbid (open your market orders in the game).
+- Trade journal: how much you earned (open the sale/purchase mails in the game).
+- Black Market: what to buy on the market and sell to the Black Market in Caerleon (instant or buy order, 2-week trend).
+- Watchlist: sound + notification when an item gets cheaper/dearer than your price.
+- Settings: language, start with Windows, Albion Data Client, sound, updates.
+
+UPDATES
+The app checks for new versions itself; when one is out, an "Update" button appears at the top.
+All versions: https://github.com/epikSTAR-1/albion-helper/releases
+
+YOUR DATA
+Bank, orders, journal and settings stay only on your PC, in your Windows profile
+(%LOCALAPPDATA%\AlbionHelper), not in the app folder — you can give the folder to a friend.
+
+HOW TO INSTALL
+1. Unpack this folder anywhere and run AlbionHelper.exe.
+2. If you don't have the free Npcap yet, the app offers a one-click install
+   (downloaded from the official npcap.com; click "I Agree" / "Install", leave the checkboxes).
+3. A yellow "A" coin appears next to the clock. Double-click it to open the app.
+4. In the game, open a bank chest and its tabs — a second later they show up in "My bank".
+
+Prices come from the Albion Online Data Project (europe.albion-online-data.com).
+For fresher prices also run Albion Data Client: https://www.albion-online-data.com/
+
+IS IT SAFE
+The app only reads the game's network traffic (like Albion Data Client and Statistics Analysis Tool).
+It changes nothing in the game, never clicks for you and draws nothing over the game.
+
+LICENSE
+GPL-3.0. Packet parsing comes from Statistics Analysis Tool by Triky313
+(https://github.com/Triky313/AlbionOnline-StatisticsAnalysis, GPL-3.0). No warranty.
+
+==========================================================================
+
 Albion Helper — помічник для ринку Albion Online (сервер Європа)
 
 ЩО ВМІЄ

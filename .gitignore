@@ -8,6 +8,8 @@
 !/recipes.js
 !/destiny_nodes.js
 !/donate.js
+!/i18n.js
+!/lang_en.js
 !/helper/
 /helper/bin/
 /helper/obj/

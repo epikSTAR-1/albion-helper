@@ -128,7 +128,7 @@ public sealed class BankTracker
         lock (_lock)
         {
             json = JsonSerializer.Serialize(_banks.Values.OrderBy(b => b.Location).ToList(), JsonOptions);
-            where = _current is not null && _clusterNames.TryGetValue(_current.Cluster, out var n) ? n : "банк";
+            where = _current is not null && _clusterNames.TryGetValue(_current.Cluster, out var n) ? n : Lang.L("банк", "bank");
         }
 
         WriteAtomic(_jsonPath, json);

@@ -1,4 +1,4 @@
-using Microsoft.Win32;
+﻿using Microsoft.Win32;
 using System.Diagnostics;
 using System.Text.Json;
 
@@ -22,6 +22,8 @@ public sealed class Settings
     public bool CheckUpdates { get; set; } = true;
     /// <summary>Listen to other players' market uploads (AODP feed) for amounts in cities the player hasn't opened.</summary>
     public bool LiveFeed { get; set; } = true;
+    /// <summary>Interface language: "en" (default) or "uk".</summary>
+    public string Language { get; set; } = "en";
     /// <summary>First launch already asked about autostart.</summary>
     public bool Asked { get; set; }
 
@@ -92,5 +94,5 @@ public sealed class Settings
         }
     }
 
-    public string ToJson() => JsonSerializer.Serialize(new { Autostart, StartDataClient, AlertSound, CheckUpdates, LiveFeed, Asked, DataClientInstalled, Version = Updater.CurrentText });
+    public string ToJson() => JsonSerializer.Serialize(new { Autostart, StartDataClient, AlertSound, CheckUpdates, LiveFeed, Language, Asked, DataClientInstalled, Version = Updater.CurrentText });
 }

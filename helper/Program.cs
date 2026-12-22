@@ -1,4 +1,4 @@
-using StatisticsAnalysisTool.Network;
+﻿using StatisticsAnalysisTool.Network;
 using System.Diagnostics;
 
 namespace AlbionHelper;
@@ -31,15 +31,17 @@ internal static class Program
 
         ApplicationConfiguration.Initialize();
 
+        UserData.Prepare();
+        // first launch: the page itself offers autostart (Settings.Asked = false until answered)
+        var settings = Settings.Load();
+        Lang.Code = settings.Language;
+
         // Npcap can't be bundled (license): offer a one-click download + install from npcap.com
         if (!NpcapSetup.Ensure())
         {
             return;
         }
 
-        UserData.Prepare();
-        // first launch: the page itself offers autostart (Settings.Asked = false until answered)
-        var settings = Settings.Load();
         settings.ApplyAutostart();
         Updater.CleanUp();
         settings.StartDataClientIfWanted();
@@ -77,13 +79,13 @@ internal static class Program
         {
             if (capture.Start() == 0)
             {
-                MessageBox.Show("Не знайдено жодної робочої мережевої карти для Npcap.", Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(Lang.L("Не знайдено жодної робочої мережевої карти для Npcap.", "No working network adapter found for Npcap."), Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Не вдалося запустити перехоплення: " + ex.Message, Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(Lang.L("Не вдалося запустити перехоплення: ", "Could not start capture: ") + ex.Message, Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 
@@ -95,27 +97,34 @@ internal static class Program
             Text = Title
         };
         var menu = new ContextMenuStrip();
-        menu.Items.Add("Відкрити", null, (_, _) => window.ShowWindow());
-        menu.Items.Add("Налаштування", null, (_, _) =>
+        void RelabelMenu()
         {
-            window.ShowWindow();
-            window.Notify("opensettings");
-        });
-        menu.Items.Add("Мої дані (папка)", null, (_, _) => Open(UserData.Folder));
-        menu.Items.Add("Перевірити звук сповіщення", null, (_, _) =>
+            menu.Items.Clear();
+            menu.Items.Add(Lang.L("Відкрити", "Open"), null, (_, _) => window.ShowWindow());
+            menu.Items.Add(Lang.L("Налаштування", "Settings"), null, (_, _) =>
         {
-            tray.ShowBalloonTip(5000, "Albion Helper", "Так звучить сповіщення про ціну.", ToolTipIcon.Info);
-            Chime.Play();
-        });
-        menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Вихід", null, (_, _) => window.ExitApp());
+                window.ShowWindow();
+                window.Notify("opensettings");
+            });
+            menu.Items.Add(Lang.L("Мої дані (папка)", "My data (folder)"), null, (_, _) => Open(UserData.Folder));
+            menu.Items.Add(Lang.L("Перевірити звук сповіщення", "Test alert sound"), null, (_, _) =>
+        {
+                tray.ShowBalloonTip(5000, Title, Lang.L("Так звучить сповіщення про ціну.", "This is how a price alert sounds."), ToolTipIcon.Info);
+                Chime.Play();
+            });
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(Lang.L("Вихід", "Exit"), null, (_, _) => window.ExitApp());
+        }
+        RelabelMenu();
         tray.ContextMenuStrip = menu;
         tray.DoubleClick += (_, _) => window.ShowWindow();
 
+        var vaultSaved = false;
         tracker.Changed += where => window.BeginInvoke(() =>
         {
-            tray.Text = Trim($"{Title} — {where} збережено {DateTime.Now:HH:mm}");
-            tray.ShowBalloonTip(2500, Title, $"Склад оновлено: {where}", ToolTipIcon.None);
+            vaultSaved = true;
+            tray.Text = Trim(Lang.L($"{Title} — {where} збережено {DateTime.Now:HH:mm}", $"{Title} — {where} saved {DateTime.Now:HH:mm}"));
+            tray.ShowBalloonTip(2500, Title, Lang.L($"Склад оновлено: {where}", $"Storage updated: {where}"), ToolTipIcon.None);
             window.Notify("vaults");
         });
 
@@ -143,7 +152,7 @@ internal static class Program
         destinyChanged = what => window.BeginInvoke(() => window.Notify(what));
         window.PageAlert += text =>
         {
-            tray.ShowBalloonTip(8000, "Albion Helper — ціна!", text.Length > 250 ? text[..250] : text, ToolTipIcon.Info);
+            tray.ShowBalloonTip(8000, Lang.L("Albion Helper — ціна!", "Albion Helper — price!"), text.Length > 250 ? text[..250] : text, ToolTipIcon.Info);
             if (settings.AlertSound)
             {
                 Chime.Play();
@@ -164,7 +173,7 @@ internal static class Program
                 window.Notify("update:" + System.Text.Json.JsonSerializer.Serialize(new { version = updater.Latest!.ToString(3), notes = updater.Notes }));
                 if (!window.Visible)
                 {
-                    tray.ShowBalloonTip(6000, Title, $"Є нова версія {updater.Latest.ToString(3)} — відкрий програму, щоб оновити.", ToolTipIcon.Info);
+                    tray.ShowBalloonTip(6000, Title, Lang.L($"Є нова версія {updater.Latest.ToString(3)} — відкрий програму, щоб оновити.", $"New version {updater.Latest.ToString(3)} is out — open the app to update."), ToolTipIcon.Info);
                 }
             }
             else if (manual)
@@ -204,6 +213,12 @@ internal static class Program
                     if (r.TryGetProperty("Asked", out var q)) settings.Asked = q.GetBoolean();
                     if (r.TryGetProperty("CheckUpdates", out var u)) settings.CheckUpdates = u.GetBoolean();
                     if (r.TryGetProperty("LiveFeed", out var lf)) settings.LiveFeed = lf.GetBoolean();
+                    if (r.TryGetProperty("Language", out var lg) && lg.GetString() is "en" or "uk")
+                    {
+                        settings.Language = lg.GetString()!;
+                        Lang.Code = settings.Language;
+                        RelabelMenu();
+                    }
                     ApplyFeed();
                     settings.Save();
                     settings.ApplyAutostart();
@@ -233,7 +248,7 @@ internal static class Program
             }
             else if (msg == "testsound")
             {
-                tray.ShowBalloonTip(5000, Title, "Так звучить сповіщення про ціну.", ToolTipIcon.Info);
+                tray.ShowBalloonTip(5000, Title, Lang.L("Так звучить сповіщення про ціну.", "This is how a price alert sounds."), ToolTipIcon.Info);
                 Chime.Play();
             }
         };
@@ -257,9 +272,9 @@ internal static class Program
                 lastLive = live;
                 DebugLog.Line(live ? "game traffic: yes" : "game traffic: none");
             }
-            if (!tray.Text.Contains("збережено"))
+            if (!vaultSaved)
             {
-                tray.Text = Trim(live ? $"{Title} — бачу гру" : $"{Title} — чекаю гру");
+                tray.Text = Trim(live ? Lang.L($"{Title} — бачу гру", $"{Title} — game detected") : Lang.L($"{Title} — чекаю гру", $"{Title} — waiting for the game"));
             }
         };
         status.Start();

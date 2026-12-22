@@ -1,4 +1,4 @@
-using Microsoft.Web.WebView2.Core;
+﻿using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
 namespace AlbionHelper;
@@ -56,7 +56,7 @@ public sealed class MainWindow : Form
                 PageMessage?.Invoke(msg);
             }
         };
-        core.Navigate($"https://{Host}/market.html");
+        core.Navigate($"https://{Host}/market.html?lang={Lang.Code}");
     }
 
     public event Action<string>? PageAlert;

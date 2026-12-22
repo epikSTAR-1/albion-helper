@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO.Compression;
 using System.Net.Http.Headers;
 using System.Reflection;
@@ -75,7 +75,7 @@ public sealed class Updater
         var temp = Path.Combine(Path.GetTempPath(), "AlbionHelper_update");
         try
         {
-            status("Завантажую оновлення…");
+            status(Lang.L("Завантажую оновлення…", "Downloading the update…"));
             Directory.CreateDirectory(temp);
             var zip = Path.Combine(temp, AssetName);
             await using (var src = await Http.GetStreamAsync(_zipUrl))
@@ -91,10 +91,10 @@ public sealed class Updater
             ZipFile.ExtractToDirectory(zip, unpacked);
             if (!File.Exists(Path.Combine(unpacked, "AlbionHelper.exe")))
             {
-                throw new InvalidDataException("в архіві немає AlbionHelper.exe");
+                throw new InvalidDataException(Lang.L("в архіві немає AlbionHelper.exe", "AlbionHelper.exe is missing from the archive"));
             }
 
-            status("Встановлюю…");
+            status(Lang.L("Встановлюю…", "Installing…"));
             var old = Path.Combine(dir, "AlbionHelper.old.exe");
             File.Delete(old);
             File.Move(exe, old);
@@ -122,7 +122,7 @@ public sealed class Updater
         catch (Exception ex)
         {
             DebugLog.Line("update failed: " + ex);
-            status("Не вдалося оновити (" + ex.Message + "). Скачай нову версію вручну зі сторінки релізів.");
+            status(Lang.L("Не вдалося оновити (" + ex.Message + "). Скачай нову версію вручну зі сторінки релізів.", "Update failed (" + ex.Message + "). Download the new version manually from the releases page."));
             return false;
         }
     }

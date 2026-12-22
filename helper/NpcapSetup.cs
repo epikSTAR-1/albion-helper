@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.RegularExpressions;
@@ -15,8 +15,8 @@ public sealed partial class NpcapSetup : Form
     private const string Signer = "Nmap Software LLC";
     private readonly Label _text = new() { Dock = DockStyle.Top, Height = 150, Padding = new Padding(0, 0, 0, 8) };
     private readonly ProgressBar _bar = new() { Dock = DockStyle.Top, Height = 18, Visible = false };
-    private readonly Button _install = new() { Text = "Встановити Npcap", AutoSize = true, Padding = new Padding(8, 2, 8, 2) };
-    private readonly Button _cancel = new() { Text = "Скасувати", AutoSize = true, DialogResult = DialogResult.Cancel };
+    private readonly Button _install = new() { Text = Lang.L("Встановити Npcap", "Install Npcap"), AutoSize = true, Padding = new Padding(8, 2, 8, 2) };
+    private readonly Button _cancel = new() { Text = Lang.L("Скасувати", "Cancel"), AutoSize = true, DialogResult = DialogResult.Cancel };
 
     public static bool Installed => File.Exists(Path.Combine(Environment.SystemDirectory, "Npcap", "wpcap.dll"));
 
@@ -25,7 +25,7 @@ public sealed partial class NpcapSetup : Form
 
     private NpcapSetup()
     {
-        Text = "Albion Helper — потрібен Npcap";
+        Text = Lang.L("Albion Helper — потрібен Npcap", "Albion Helper — Npcap required");
         Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = MinimizeBox = false;
@@ -33,8 +33,11 @@ public sealed partial class NpcapSetup : Form
         ClientSize = new Size(480, 250);
         Padding = new Padding(16);
         Font = new Font("Segoe UI", 9.5f);
-        _text.Text = "Щоб бачити склад, ордери й ціни з гри, потрібна безкоштовна програма Npcap (вона дає читати мережевий трафік гри; її ставлять і для Albion Data Client).\n\n" +
-                     "Натисни «Встановити»: програма завантажить її з офіційного сайту npcap.com і відкриє установку — там просто тисни «Next» / «I Agree» / «Install».";
+        _text.Text = Lang.L(
+            "Щоб бачити склад, ордери й ціни з гри, потрібна безкоштовна програма Npcap (вона дає читати мережевий трафік гри; її ставлять і для Albion Data Client).\n\n" +
+            "Натисни «Встановити»: програма завантажить її з офіційного сайту npcap.com і відкриє установку — там просто тисни «Next» / «I Agree» / «Install».",
+            "To read your bank, orders and prices from the game you need the free Npcap driver (it lets apps read the game's network traffic; Albion Data Client uses it too).\n\n" +
+            "Click \"Install Npcap\": the app downloads it from the official site npcap.com and opens the installer — just click \"I Agree\" / \"Install\" / \"Finish\".");
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, AutoSize = true };
         buttons.Controls.Add(_cancel);
         buttons.Controls.Add(_install);
@@ -67,18 +70,18 @@ public sealed partial class NpcapSetup : Form
         var file = Path.Combine(Path.GetTempPath(), "AlbionHelper_npcap.exe");
         try
         {
-            Say("Шукаю останню версію на npcap.com…");
+            Say(Lang.L("Шукаю останню версію на npcap.com…", "Looking for the latest version on npcap.com…"));
             using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
             http.DefaultRequestHeaders.UserAgent.ParseAdd("AlbionHelper/" + Updater.CurrentText);
             var page = await http.GetStringAsync(NpcapSite);
             var link = InstallerLink().Match(page);
             if (!link.Success)
             {
-                throw new InvalidDataException("на сайті не знайшов посилання на інсталятор");
+                throw new InvalidDataException(Lang.L("на сайті не знайшов посилання на інсталятор", "no installer link found on the site"));
             }
             var url = NpcapSite + link.Value;
 
-            Say("Завантажую " + Path.GetFileName(url) + "…");
+            Say(Lang.L("Завантажую ", "Downloading ") + Path.GetFileName(url) + "…");
             using (var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead))
             {
                 response.EnsureSuccessStatusCode();
@@ -103,14 +106,14 @@ public sealed partial class NpcapSetup : Form
                 }
             }
 
-            Say("Перевіряю цифровий підпис…");
+            Say(Lang.L("Перевіряю цифровий підпис…", "Checking the digital signature…"));
             if (!SignedBy(file, Signer))
             {
                 File.Delete(file);
-                throw new InvalidDataException("файл не підписаний розробником Npcap — не запускаю");
+                throw new InvalidDataException(Lang.L("файл не підписаний розробником Npcap — не запускаю", "the file is not signed by the Npcap developer — not running it"));
             }
 
-            Say("Відкрилася установка Npcap — тисни «I Agree», «Install», «Finish». Галочки залиш як є.");
+            Say(Lang.L("Відкрилася установка Npcap — тисни «I Agree», «Install», «Finish». Галочки залиш як є.", "The Npcap installer is open — click \"I Agree\", \"Install\", \"Finish\". Leave the checkboxes as they are."));
             _bar.Style = ProgressBarStyle.Marquee;
             using (var setup = Process.Start(new ProcessStartInfo(file) { UseShellExecute = true }))
             {
@@ -124,17 +127,17 @@ public sealed partial class NpcapSetup : Form
                 DialogResult = DialogResult.OK;
                 return;
             }
-            Say("Схоже, установку не завершено. Натисни «Встановити Npcap» ще раз.");
+            Say(Lang.L("Схоже, установку не завершено. Натисни «Встановити Npcap» ще раз.", "Looks like the install didn't finish. Click \"Install Npcap\" again."));
         }
         catch (System.ComponentModel.Win32Exception)
         {
             // UAC prompt declined
-            Say("Установку скасовано (потрібен дозвіл адміністратора). Натисни «Встановити Npcap» ще раз.");
+            Say(Lang.L("Установку скасовано (потрібен дозвіл адміністратора). Натисни «Встановити Npcap» ще раз.", "Install cancelled (administrator permission is needed). Click \"Install Npcap\" again."));
         }
         catch (Exception ex)
         {
             DebugLog.Line("npcap setup failed: " + ex);
-            Say("Не вийшло: " + ex.Message + ".\n\nМожна встановити вручну: npcap.com → «Npcap … installer», потім знову запусти Albion Helper.");
+            Say(Lang.L("Не вийшло: ", "Failed: ") + ex.Message + Lang.L(".\n\nМожна встановити вручну: npcap.com → «Npcap … installer», потім знову запусти Albion Helper.", ".\n\nYou can install it manually: npcap.com → \"Npcap … installer\", then start Albion Helper again."));
         }
         finally
         {
