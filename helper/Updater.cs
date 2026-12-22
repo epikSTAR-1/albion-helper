@@ -16,10 +16,11 @@ public sealed class Updater
     public const string Repo = "epikSTAR-1/albion-helper";
     public const string ReleasesPage = "https://github.com/" + Repo + "/releases";
     private const string AssetName = "AlbionHelper.zip";
-    private static readonly HttpClient Http = CreateClient();
 
+    // order matters: static initializers run top to bottom, the HTTP client needs the version
     public static Version Current { get; } = Assembly.GetExecutingAssembly().GetName().Version ?? new Version(1, 0, 0);
     public static string CurrentText => $"{Current.Major}.{Current.Minor}.{Current.Build}";
+    private static readonly HttpClient Http = CreateClient();
 
     public Version? Latest { get; private set; }
     public string Notes { get; private set; } = "";
