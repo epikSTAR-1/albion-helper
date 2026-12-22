@@ -107,9 +107,9 @@ th{top:0}
     <button data-tab="watch"><span class="ic">◉</span>Стеження</button>
     <button data-tab="orders"><span class="ic">☰</span>Мої ордери</button>
     <button data-tab="journal"><span class="ic">✎</span>Журнал угод</button>
-    <button data-tab="settings"><span class="ic">⚙</span>Налаштування</button>
   </div>
   <div class="grow"></div>
+  <div class="tabs"><button data-tab="settings"><span class="ic">⚙</span>Налаштування</button></div>
   <div class="box">
     <div class="t">Пресети</div>
     <select id="presets"><option value="">—</option></select>
@@ -445,7 +445,7 @@ function showTab(t){
   $('q').value='';
   $('go').textContent={plan:'Скласти рейс',watch:'Перевірити зараз',vault:'Оцінити склад',orders:'Перевірити ордери',journal:'Показати журнал'}[t]||'Знайти';
 }
-document.querySelector('.tabs').onclick=e=>{if(e.target.dataset.tab){showTab(e.target.dataset.tab);updCap()}};
+for(const t of document.querySelectorAll('.tabs')) t.onclick=e=>{const b=e.target.closest('[data-tab]'); if(b){showTab(b.dataset.tab);updCap()}};
 // presets
 const presets=()=>JSON.parse(localStorage.getItem('ao_presets')||'{}');
 function fillPresets(sel){$('presets').innerHTML='<option value="">—</option>'+Object.keys(presets()).map(n=>`<option ${n===sel?'selected':''}>${n.replace(/</g,'&lt;')}</option>`).join('')}
