@@ -1,7 +1,8 @@
 # Builds the shareable folder F:\CreateGame\tools\albion\AlbionHelper (exe + market tool) and a zip for friends.
+param([string]$Out) # optional build folder (default tools\albion\AlbionHelper; another one keeps the running copy for a self-update)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$out  = Join-Path $root 'AlbionHelper'
+$out  = if ($Out) { $Out } else { Join-Path $root 'AlbionHelper' }
 $dotnet = Join-Path $env:ProgramFiles 'dotnet\dotnet.exe'
 
 & $dotnet publish (Join-Path $PSScriptRoot 'AlbionHelper.csproj') -c Release -r win-x64 --self-contained true `

@@ -190,6 +190,11 @@ th{top:0}
         <option value="Caerleon">ринок Caerleon — нікуди не везти</option>
         <option value="royal">королівські міста — везти через червону зону</option>
       </select>
+      <select id="bmBuy" title="Як купувати на ринку">
+        <option value="fast">купити одразу</option>
+        <option value="order">ордер на покупку</option>
+        <option value="both">обидва способи</option>
+      </select>
       <label>Мін. прибуток % <input type="number" id="bmRoi" value="10" style="width:64px"></label>
     </div></div>
     <div class="grp" data-for="bm"><div class="gt">Тір і зачарування</div><div class="gc"><span class="chips" id="bmTiers"></span><span class="chips" id="bmEnchs"></span></div></div>
@@ -238,7 +243,7 @@ for(const n of ['vaults','live','orders','journal','destiny']) document.write(`<
 </script>
 
 <section id="tab-bm" hidden>
-<details class="help"><summary>Як це працює</summary>Чорний ринок у Caerleon скуповує зброю, броню, сумки й плащі через свої заявки «куплю» — продаєш йому одразу. Програма шукає речі, які на звичайному ринку дешевші, ніж за них дає чорний ринок (мінус податок 8 %, з Premium 4 %). <b>Ринок Caerleon</b> — купив і одразу здав у тому ж місті, без дороги. <b>Королівські міста</b> — дешевше, але везти через червоні зони (там можуть вбити й забрати все). Якість має збігатися з тією, яку просить чорний ринок. Ціни чорного ринку змінюються дуже швидко — перед покупкою звір у грі. «Брати шт» — чверть денних продажів чорного ринку.</details>
+<details class="help"><summary>Як це працює</summary>Чорний ринок у Caerleon скуповує зброю, броню, сумки й плащі через свої заявки «куплю» — продаєш йому одразу. Програма шукає речі, які на звичайному ринку дешевші, ніж за них дає чорний ринок (мінус податок 8 %, з Premium 4 %). <b>Ринок Caerleon</b> — купив і одразу здав у тому ж місті, без дороги. <b>Королівські міста</b> — дешевше, але везти через червоні зони (там можуть вбити й забрати все). Якість має збігатися з тією, яку просить чорний ринок. <b>Купити одразу</b> — у найдешевшого продавця, здаєш зразу. <b>Ордер на покупку</b> — виставляєш свою заявку «куплю» на 1 срібло вище за найкращу (+2,5 % за виставлення) і чекаєш, поки тобі продадуть: дешевше, але повільно, а ціна ЧР за цей час може змінитися; швидкість видно з «у місті продають N/день». <b>Тренд ЧР</b> — куди рухалася ціна чорного ринку за останні 2 тижні (% за тиждень): ↗ росте, ↘ падає. Це не прогноз — ЧР залежить від того, що випадає з мобів, і різко стрибає; для ордерів краще брати речі з трендом → або ↗. «Брати шт» — чверть денних продажів чорного ринку (для ордера ще й чверть продажів у місті). Ціни ЧР змінюються дуже швидко — перед покупкою звір у грі.</details>
 <table><thead><tr id="headB"></tr></thead><tbody id="rowsB"></tbody></table>
 <div class="empty">Тут з'являться результати — налаштуй фільтри і натисни кнопку.</div>
 </section>
@@ -391,7 +396,7 @@ $('pie').innerHTML=PIES.map(([v,n])=>`<option value="${v}">${n}</option>`).join(
 const checked=el=>[...document.querySelectorAll('#'+el+' input:checked')].map(x=>x.value);
 const setChecked=(el,vals)=>document.querySelectorAll('#'+el+' input').forEach(x=>x.checked=vals.includes(x.value));
 for(const s of ['planFrom','planTo']) $(s).innerHTML+=CITIES.map(x=>`<option>${x}</option>`).join('');
-const FIELDS=['bmFrom','bmRoi','planFrom','planTo','budget','maxAge','minRoi','mode','bag','bagQ','charKg','mount','mountKg','pie','minDisc','vaultLoc','minVal','rrr','fee','craftRoi'];
+const FIELDS=['bmFrom','bmBuy','bmRoi','planFrom','planTo','budget','maxAge','minRoi','mode','bag','bagQ','charKg','mount','mountKg','pie','minDisc','vaultLoc','minVal','rrr','fee','craftRoi'];
 const CHIPS=['cats','tiers','enchs','kinds','bmKinds','bmTiers','bmEnchs','craftCats','craftTiers','craftEnchs'];
 let tab='trade';
 const TAB_INFO={
@@ -518,13 +523,24 @@ async function items(){
   return NAMES;
 }
 // history -> {id:{quality:{city:{day,avg}, all:{day,avg}}}}
+// price direction over the last 14 days: weighted least-squares line through daily average prices.
+// tr = % change per week, trDays = how many days had sales (fewer than 5 → no trend). A trend, not a forecast.
+function trendOf(data){
+  const pts=data.filter(d=>d.item_count>0&&Date.now()-Date.parse(d.timestamp+'Z')<15*864e5);
+  if(pts.length<5) return {tr:null,trDays:pts.length};
+  let W=0,X=0,Y=0;
+  for(const d of pts){const x=Date.parse(d.timestamp+'Z')/864e5,w=Math.sqrt(d.item_count);W+=w;X+=w*x;Y+=w*d.avg_price}
+  const mx=X/W,my=Y/W; let sxy=0,sxx=0;
+  for(const d of pts){const x=Date.parse(d.timestamp+'Z')/864e5-mx,w=Math.sqrt(d.item_count);sxy+=w*x*(d.avg_price-my);sxx+=w*x*x}
+  return {tr:sxx&&my?(sxy/sxx)*7/my*100:null,trDays:pts.length};
+}
 function digestHistory(rows,days=7){
   const out={};
   for(const h of rows){
     const pts=(h.data||[]).filter(d=>Date.now()-Date.parse(d.timestamp+'Z')<(days+1)*864e5); if(!pts.length) continue;
     const q=((out[h.item_id]??={})[h.quality]??={});
     const n=pts.reduce((s,d)=>s+d.item_count,0), sum=pts.reduce((s,d)=>s+d.avg_price*d.item_count,0);
-    q[h.location]={day:n/days,avg:n?sum/n:null,n,sum};
+    q[h.location]={day:n/days,avg:n?sum/n:null,n,sum,...trendOf(h.data||[])};
     const a=(q.all??={n:0,sum:0}); a.n+=n; a.sum+=sum; a.day=a.n/days; a.avg=a.n?a.sum/a.n:null;
   }
   return out;
@@ -742,40 +758,59 @@ async function runBM(c){
   const tax=c.prem?0.04:0.08, fresh=d=>ageH(d)<=c.maxAge;
   const P={}; // id -> quality -> city -> row
   for(const p of await fetchAll('prices',ids,'.json?locations='+locs,`Ціни (${ids.length} речей)`,0,2)) ((P[p.item_id]??={})[p.quality]??={})[p.city]=p;
-  const build=(id,q,H)=>{
+  // how to buy: «одразу» = cheapest seller; «ордер» = own buy order 1 silver above the best one (+2.5 % setup fee, wait for sellers)
+  // ordering is almost always cheaper than buying at once but slow, so «both» shows each way as its own row
+  const HOWS=c.bmBuy==='order'?['order']:c.bmBuy==='both'?['fast','order']:['fast'];
+  const build=(id,q,H,how)=>{
     const rows=P[id]?.[q], bm=rows?.[BM]; if(!bm?.buy_price_max||!fresh(bm.buy_price_max_date)) return null;
     let best=null;
-    for(const X of from){const r=rows[X]; if(r?.sell_price_min&&fresh(r.sell_price_min_date)&&(!best||r.sell_price_min<best.cost)) best={city:X,cost:r.sell_price_min,costAge:ageH(r.sell_price_min_date)}}
+    for(const X of from){
+      const r=rows[X]; if(!r) continue;
+      let o=null;
+      if(how==='fast'&&r.sell_price_min&&fresh(r.sell_price_min_date)) o={how,cost:r.sell_price_min,costAge:ageH(r.sell_price_min_date)};
+      if(how==='order'&&r.buy_price_max&&fresh(r.buy_price_max_date)) o={how,cost:Math.round((r.buy_price_max+1)*(1+SETUP)),costAge:ageH(r.buy_price_max_date),orderAt:r.buy_price_max+1};
+      if(o&&(!best||o.cost<best.cost)) best={city:X,...o};
+    }
     if(!best||best.cost>c.lim) return null;
     const d={id,q:+q,...best,bm:bm.buy_price_max,bmAge:ageH(bm.buy_price_max_date)};
     d.profit=d.bm*(1-tax)-d.cost; d.roi=d.profit/d.cost*100;
     if(d.profit<=0||d.roi<c.bmRoi) return null;
-    d.vol=H?.[id]?.[q]?.[BM]?.day;
-    d.qty=Math.max(1,Math.min(Math.floor(c.lim/d.cost),d.vol==null?1:Math.max(1,Math.floor(d.vol*0.25))));
+    const hb=H?.[id]?.[q]?.[BM], hc=H?.[id]?.[q]?.[d.city];
+    d.vol=hb?.day; d.cityVol=hc?.day; d.trend=hb?.tr??null; d.trDays=hb?.trDays??0;
+    // an order fills only as fast as people sell this item in that city
+    const lim=[c.lim/d.cost, d.vol==null?1:d.vol*0.25]; if(d.how==='order') lim.push(d.cityVol==null?1:d.cityVol*0.25);
+    d.qty=Math.max(1,Math.floor(Math.min(...lim)));
     d.exp=d.qty*d.profit; d.red=d.city!=='Caerleon';
     return d;
   };
   const cand=[];
-  for(const id in P) for(const q in P[id]){const d=build(id,q); if(d) cand.push(d)}
+  for(const id in P) for(const q in P[id]) for(const h of HOWS){const d=build(id,q,null,h); if(d) cand.push(d)}
   cand.sort((a,b)=>b.profit-a.profit);
   const top=[...new Set(cand.map(d=>d.id))].slice(0,150);
-  const hist=top.length?digestHistory(await fetchAll('history',top,'.json?locations='+encodeURIComponent(BM)+'&time-scale=24','Продажі чорного ринку',1,2),7):{};
+  const hist=top.length?digestHistory(await fetchAll('history',top,'.json?locations='+locs+'&time-scale=24','Продажі й тренди',1,2),7):{};
   const res=[];
-  for(const id of top) for(const q in P[id]){const d=build(id,q,hist); if(d){d.name=names[id];d.tier=tierOf(id);res.push(d)}}
+  for(const id of top) for(const q in P[id]) for(const h of HOWS){const d=build(id,q,hist,h); if(d){d.name=names[id];d.tier=tierOf(id);res.push(d)}}
   resB=res; renderB();
   return `Готово: ${res.length} вигідних угод із ${ids.length} речей.`+(c.bmFrom!=='Caerleon'?' Увага: дорога до Caerleon — через червоні зони.':'');
 }
-const COLS_B=[['name','Предмет','l'],['tier','Тір'],['q','Якість','l'],['city','Купити в','l'],['cost','Ціна'],['bm','Чорний ринок купує'],['profit','Прибуток/шт'],['roi','ROI %'],['vol','Продажів ЧР/день'],['qty','Брати шт'],['exp','Прибуток']];
+const COLS_B=[['name','Предмет','l'],['tier','Тір'],['q','Якість','l'],['city','Купити в','l'],['cost','Ціна'],['bm','Чорний ринок купує'],['profit','Прибуток/шт'],['roi','ROI %'],['vol','Продажів ЧР/день'],['trend','Тренд ЧР, %/тижд'],['qty','Брати шт'],['exp','Прибуток']];
+const volTxt=v=>v==null?'?':v<10?v.toFixed(1):fmt(v);
+function trendCell(d){
+  if(d.trend==null) return `<td class="dim" title="Замало продажів за 2 тижні (${d.trDays} дн.), щоб бачити напрям">—</td>`;
+  const t=d.trend, cls=t>=3?'good':t<=-3?'bad':'dim', arrow=t>=3?'↗':t<=-3?'↘':'→';
+  return `<td class="${cls}" title="Напрям ціни чорного ринку за останні 2 тижні (${d.trDays} дн. з продажами). Це тенденція, а не гарантія: ціни ЧР різко стрибають.">${arrow} ${t>0?'+':''}${t.toFixed(1)}</td>`;
+}
 function renderB(){
   $('rowsB').innerHTML=sorted(resB,sortB).map(d=>`<tr>
     ${nameCell(d)}
     <td><b>${d.tier}</b></td><td class="l">${QUAL[d.q]||d.q}</td>
     <td class="l">${d.city}${d.red?'<br><span class="tag bad">через червону зону</span>':''}</td>
-    <td>${fmt(d.cost)}<br><span class="tag">${ageTxt(d.costAge)} тому</span></td>
+    <td>${fmt(d.cost)}<br><span class="tag">${d.how==='order'?`ордер по ${fmt(d.orderAt)} +2,5 %</span><br><span class="tag ${d.cityVol==null||d.cityVol<1?'warn':''}" title="Скільки штук на день продають у цьому місті — приблизно так швидко виконуватиметься ордер">${d.cityVol==null||d.cityVol<0.3?'може довго чекати':'у місті продають '+volTxt(d.cityVol)+'/день'}`:'купити одразу · '+ageTxt(d.costAge)+' тому'}</span></td>
     <td>${fmt(d.bm)}<br><span class="tag">${ageTxt(d.bmAge)} тому</span></td>
     <td class="good">+${fmt(d.profit)}</td>
     <td class="${d.roi>150?'bad':d.roi>60?'warn':'good'}">${Math.round(d.roi)}</td>
-    <td class="${d.vol==null||d.vol<1?'warn':''}">${d.vol==null?'?':d.vol<10?d.vol.toFixed(1):fmt(d.vol)}</td>
+    <td class="${d.vol==null||d.vol<1?'warn':''}">${volTxt(d.vol)}</td>
+    ${trendCell(d)}
     <td>${fmt(d.qty)}</td><td class="good"><b>${fmt(d.exp)}</b></td></tr>`).join('');
   markSort('headB',sortB);
 }
