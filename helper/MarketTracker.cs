@@ -143,15 +143,20 @@ public sealed class MarketTracker
                     price = new LivePrice();
                     _live[key] = price;
                 }
+                // depth: amount at every price level (up to 20 levels), so the page can tell how many can really be bought/sold
+                var levels = group.GroupBy(e => e.UnitPriceSilver / FixPoint)
+                    .Select(l => new[] { (long) l.Key, (long) l.Sum(e => e.Amount) });
                 if (isBuy)
                 {
-                    price.B = (long) (group.Max(e => e.UnitPriceSilver) / FixPoint);
-                    price.BA = group.Where(e => e.UnitPriceSilver == group.Max(x => x.UnitPriceSilver)).Sum(e => e.Amount);
+                    price.BL = levels.OrderByDescending(l => l[0]).Take(20).ToArray();
+                    price.B = price.BL[0][0];
+                    price.BA = (int) price.BL[0][1];
                 }
                 else
                 {
-                    price.S = (long) (group.Min(e => e.UnitPriceSilver) / FixPoint);
-                    price.SA = group.Where(e => e.UnitPriceSilver == group.Min(x => x.UnitPriceSilver)).Sum(e => e.Amount);
+                    price.SL = levels.OrderBy(l => l[0]).Take(20).ToArray();
+                    price.S = price.SL[0][0];
+                    price.SA = (int) price.SL[0][1];
                 }
                 price.T = now;
             }
@@ -315,6 +320,10 @@ public sealed class MarketTracker
         /// <summary>Best buy request and its amount.</summary>
         public long B { get; set; }
         public int BA { get; set; }
+        /// <summary>Sell offers by price level, cheapest first: [price, amount] (what the market window showed).</summary>
+        public long[][]? SL { get; set; }
+        /// <summary>Buy requests by price level, highest first: [price, amount].</summary>
+        public long[][]? BL { get; set; }
         /// <summary>Unix ms when seen.</summary>
         public long T { get; set; }
     }

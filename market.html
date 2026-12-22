@@ -298,7 +298,7 @@ for(const n of ['vaults','live','orders','journal','destiny']) document.write(`<
 </section>
 
 <section id="tab-trade">
-<details class="help"><summary>Як це працює</summary>Купуєш в одному місті, продаєш в іншому. <b>Купити одразу</b> — ціна найдешевшого продавця, забираєш зразу. <b>Ордер на покупку</b> — скільки коштувало б виставити свій ордер «куплю» (+2,5 %, треба чекати; якщо він дорожчий за «Купити одразу» — просто купуй одразу). <b>Продати одразу</b> — віддати тому, хто вже чекає з заявкою «куплю» (−8 % податку, гроші зразу). <b>Ордер на продажу</b> — самому виставити на 1 дешевше за найдешевшого продавця і чекати покупця (−8 % −2,5 %; ціна обмежена середньою за тиждень +5 %). Зеленою смужкою позначено варіант, за яким рахується рядок. «Брати шт» обмежено бюджетом, вантажем і чвертю денних продажів. Клік по назві копіює її. Перед покупкою звіряй ціни в грі.</details>
+<details class="help"><summary>Як це працює</summary>Купуєш в одному місті, продаєш в іншому. <b>Купити одразу</b> — ціна найдешевшого продавця, забираєш зразу. <b>Ордер на покупку</b> — скільки коштувало б виставити свій ордер «куплю» (+2,5 %, треба чекати; якщо він дорожчий за «Купити одразу» — просто купуй одразу). <b>Продати одразу</b> — віддати тому, хто вже чекає з заявкою «куплю» (−8 % податку, гроші зразу). <b>Ордер на продажу</b> — самому виставити на 1 дешевше за найдешевшого продавця і чекати покупця (−8 % −2,5 %; ціна обмежена середньою за тиждень +5 %). Зеленою смужкою позначено варіант, за яким рахується рядок. «Брати шт» обмежено бюджетом, вантажем і чвертю денних продажів. <b>«В наявності N шт · з гри»</b> — якщо ти відкривав цей товар на ринку в грі, програма знає, скільки штук там реально лежить за вигідною ціною (і скільки хочуть купити ті, хто чекає з заявкою «куплю»), і не порадить брати більше. Публічні ціни кількості не містять — тому для решти товарів цього рядка немає. Клік по назві копіює її. Перед покупкою звіряй ціни в грі.</details>
 <table><thead><tr id="headT"></tr></thead><tbody id="rowsT"></tbody></table>
 <div class="empty">Тут з'являться результати — налаштуй фільтри і натисни кнопку.</div>
 </section>
@@ -502,12 +502,17 @@ function applyLive(rows,ids,onlyQ){
     let r=byKey.get(key);
     if(!r){ r={item_id:id,quality:+q,city,sell_price_min:0,sell_price_min_date:'0001-01-01T00:00:00',buy_price_max:0,buy_price_max_date:'0001-01-01T00:00:00'}; rows.push(r); byKey.set(key,r) }
     const t=apiDate(l.T);
-    if(l.S&&t>r.sell_price_min_date){r.sell_price_min=l.S;r.sell_price_min_date=t;r.live=1;used++}
-    if(l.B&&t>r.buy_price_max_date){r.buy_price_max=l.B;r.buy_price_max_date=t;r.live=1;used++}
+    // sl/bl: [price, amount] levels the market window showed (only for in-game data; public prices have no amounts)
+    if(l.S&&t>r.sell_price_min_date){r.sell_price_min=l.S;r.sell_price_min_date=t;r.live=1;r.sl=l.SL||(l.SA?[[l.S,l.SA]]:null);used++}
+    if(l.B&&t>r.buy_price_max_date){r.buy_price_max=l.B;r.buy_price_max_date=t;r.live=1;r.bl=l.BL||(l.BA?[[l.B,l.BA]]:null);used++}
   }
   if(used) liveUsed+=used;
   return rows;
 }
+// how many units are offered at or below a price / wanted at or above a price (null = unknown)
+const stockUpTo=(sl,max)=>sl?sl.reduce((s,[p,a])=>p<=max?s+a:s,0):null;
+const wantDownTo=(bl,min)=>bl?bl.reduce((s,[p,a])=>p>=min?s+a:s,0):null;
+const stockTag=(n,what='в наявності')=>n==null?'':`<br><span class="tag ${n>0?'good':'bad'}" title="Пораховано з ринку в грі, коли ти відкривав цей товар (перша сторінка лотів)">${what} ${fmt(n)} шт · з гри</span>`;
 let liveUsed=0;
 let NAMES=null, IDX={};
 async function items(){
@@ -590,7 +595,11 @@ async function tradeDeals(c){
         d.profit=c.mode==='fast'?d.fs:c.mode==='order'?d.so:Math.max(d.fs??-Infinity,d.so??-Infinity);
         if(d.profit==null||!isFinite(d.profit)) continue;
         d.how=c.mode==='fast'?'fs':c.mode==='order'?'so':(d.profit===d.fs?'fs':'so');
-        d.roi=d.profit/d.cost*100; out.push(d);
+        d.roi=d.profit/d.cost*100;
+        // seen in game: how many can be bought while still meeting the min. profit, and how many buyers wait
+        d.stock=stockUpTo(a.sl,(d.cost+d.profit)/(1+c.minRoi/100));
+        d.want=d.how==='fs'?wantDownTo(b.bl,d.cost*(1+c.minRoi/100)/(1-tax)):null;
+        out.push(d);
       }
     }
     return out;
@@ -604,7 +613,8 @@ async function tradeDeals(c){
     const H=hist[id]?.[1];
     for(const d of pairs(id,H)){
       d.vol=H?.[d.B]?.day; if(d.vol==null||d.profit<=0||d.roi<c.minRoi) continue;
-      d.w=weightOf(id); d.maxQty=Math.max(1,Math.floor(d.vol*0.25)); d.capQty=capOf(id);
+      d.w=weightOf(id); d.maxQty=Math.min(Math.max(1,Math.floor(d.vol*0.25)),d.stock??Infinity,d.want??Infinity); d.capQty=capOf(id);
+      if(d.maxQty<1) continue;
       d.name=names[id]; d.tier=tierOf(id); deals.push(d);
     }
   }
@@ -650,7 +660,7 @@ const COLS_P=[['name','Предмет','l'],['tier','Тір'],['cost','Купи�
 function renderP(){
   $('rowsP').innerHTML=sorted(resP,sortP).map(d=>`<tr>
     ${nameCell(d)}
-    <td>${d.tier}</td><td>${fmt(d.cost)}<br><span class="tag">${ageTxt(d.costAge)} тому</span></td>
+    <td>${d.tier}</td><td>${fmt(d.cost)}<br><span class="tag">${ageTxt(d.costAge)} тому</span>${stockTag(d.stock)}</td>
     <td><b>${fmt(d.qty)}</b></td><td>${fmt(d.spend)}</td>
     <td class="l">${d.how==='fs'?'продати одразу':'ордер на продажу'}</td>
     <td>${fmt(d.how==='fs'?d.fsPrice:d.soPrice)}</td>
@@ -667,9 +677,9 @@ function renderT(){
   $('rowsT').innerHTML=sorted(resT,sortT).map(d=>`<tr>
     ${nameCell(d)}
     <td>${d.tier}</td><td class="l">${d.A}</td>
-    <td>${fmt(d.cost)}<br><span class="tag">${ageTxt(d.costAge)} тому</span></td>
+    <td>${fmt(d.cost)}<br><span class="tag">${ageTxt(d.costAge)} тому</span>${stockTag(d.stock)}</td>
     <td class="dim">${fmt(d.order)}</td><td class="l">${d.B}</td>
-    ${cellT(d.fs,d.fsPrice,ageTxt(d.fsAge)+' тому',d.how==='fs')}
+    ${cellT(d.fs,d.fsPrice,ageTxt(d.fsAge)+' тому'+(d.want==null?'':`</span>${stockTag(d.want,'купують')}<span>`),d.how==='fs')}
     ${cellT(d.so,d.soPrice,d.capped?'<span class="warn" title="Найдешевша пропозиція завищена; взято середню ціну продажів за тиждень +5 %">≈ середня</span>':ageTxt(d.soAge)+' тому',d.how==='so')}
     <td class="${d.roi>150?'bad':d.roi>60?'warn':'good'}">${Math.round(d.roi)}</td>
     <td class="dim">${d.w==null?'?':d.w+' кг'}</td>
@@ -709,6 +719,7 @@ async function runCheap(c){
       d.fs=fsPrice?fsPrice*(1-tax)-p:null; d.fsCity=fsCity; d.fsPrice=fsPrice;
       d.so=fair?fair*(1-tax-SETUP)-p:null;
       d.best=Math.max(d.fs??-Infinity,(d.disc>=c.minDisc?d.so:null)??-Infinity);
+      d.stock=stockUpTo(rows[X].sl,fair?Math.max(p,fair*(1-c.minDisc/100)):p); // units still at least «Знижка від» below normal
       if(d.best>0) out.push(d);
     }
     return out;
@@ -732,7 +743,7 @@ function renderC(){
   $('rowsC').innerHTML=sorted(resC,sortC).map(d=>`<tr>
     ${nameCell(d)}
     <td><b>${d.tier}</b></td><td class="l">${QUAL[d.q]||d.q}</td><td class="l">${d.city}</td>
-    <td>${fmt(d.price)}<br><span class="tag">${ageTxt(d.age)} тому</span></td>
+    <td>${fmt(d.price)}<br><span class="tag">${ageTxt(d.age)} тому</span>${stockTag(d.stock)}</td>
     <td>${fmt(d.fair)}<br><span class="tag">${d.fairSrc}</span></td>
     <td class="${d.disc>=60?'warn':'good'}">${d.disc==null?'—':Math.round(d.disc)}</td>
     ${d.fs==null?'<td class="dim">—</td>':`<td><span class="${d.fs>0?'good':'bad'}">${d.fs>0?'+':''}${fmt(d.fs)}</span><br><span class="tag">${d.fsCity}, по ${fmt(d.fsPrice)}</span></td>`}
@@ -767,7 +778,7 @@ async function runBM(c){
     for(const X of from){
       const r=rows[X]; if(!r) continue;
       let o=null;
-      if(how==='fast'&&r.sell_price_min&&fresh(r.sell_price_min_date)) o={how,cost:r.sell_price_min,costAge:ageH(r.sell_price_min_date)};
+      if(how==='fast'&&r.sell_price_min&&fresh(r.sell_price_min_date)) o={how,cost:r.sell_price_min,costAge:ageH(r.sell_price_min_date),sl:r.sl};
       if(how==='order'&&r.buy_price_max&&fresh(r.buy_price_max_date)) o={how,cost:Math.round((r.buy_price_max+1)*(1+SETUP)),costAge:ageH(r.buy_price_max_date),orderAt:r.buy_price_max+1};
       if(o&&(!best||o.cost<best.cost)) best={city:X,...o};
     }
@@ -778,7 +789,9 @@ async function runBM(c){
     const hb=H?.[id]?.[q]?.[BM], hc=H?.[id]?.[q]?.[d.city];
     d.vol=hb?.day; d.cityVol=hc?.day; d.trend=hb?.tr??null; d.trDays=hb?.trDays??0;
     // an order fills only as fast as people sell this item in that city
-    const lim=[c.lim/d.cost, d.vol==null?1:d.vol*0.25]; if(d.how==='order') lim.push(d.cityVol==null?1:d.cityVol*0.25);
+    // in-game listing: units cheap enough to keep the min. profit
+    d.stock=stockUpTo(d.sl,bm.buy_price_max*(1-tax)/(1+c.bmRoi/100)); delete d.sl;
+    const lim=[c.lim/d.cost, d.vol==null?1:d.vol*0.25, d.stock??Infinity]; if(d.how==='order') lim.push(d.cityVol==null?1:d.cityVol*0.25);
     d.qty=Math.max(1,Math.floor(Math.min(...lim)));
     d.exp=d.qty*d.profit; d.red=d.city!=='Caerleon';
     return d;
@@ -805,7 +818,7 @@ function renderB(){
     ${nameCell(d)}
     <td><b>${d.tier}</b></td><td class="l">${QUAL[d.q]||d.q}</td>
     <td class="l">${d.city}${d.red?'<br><span class="tag bad">через червону зону</span>':''}</td>
-    <td>${fmt(d.cost)}<br><span class="tag">${d.how==='order'?`ордер по ${fmt(d.orderAt)} +2,5 %</span><br><span class="tag ${d.cityVol==null||d.cityVol<1?'warn':''}" title="Скільки штук на день продають у цьому місті — приблизно так швидко виконуватиметься ордер">${d.cityVol==null||d.cityVol<0.3?'може довго чекати':'у місті продають '+volTxt(d.cityVol)+'/день'}`:'купити одразу · '+ageTxt(d.costAge)+' тому'}</span></td>
+    <td>${fmt(d.cost)}<br><span class="tag">${d.how==='order'?`ордер по ${fmt(d.orderAt)} +2,5 %</span><br><span class="tag ${d.cityVol==null||d.cityVol<1?'warn':''}" title="Скільки штук на день продають у цьому місті — приблизно так швидко виконуватиметься ордер">${d.cityVol==null||d.cityVol<0.3?'може довго чекати':'у місті продають '+volTxt(d.cityVol)+'/день'}`:'купити одразу · '+ageTxt(d.costAge)+' тому'}</span>${stockTag(d.stock)}</td>
     <td>${fmt(d.bm)}<br><span class="tag">${ageTxt(d.bmAge)} тому</span></td>
     <td class="good">+${fmt(d.profit)}</td>
     <td class="${d.roi>150?'bad':d.roi>60?'warn':'good'}">${Math.round(d.roi)}</td>
@@ -902,12 +915,13 @@ async function checkWatch(silent,force){
     for(const w of WATCH){
       const buy=w.kind==='buy';
       const c=rows.filter(r=>r.item_id===w.id&&(w.city?r.city===w.city:MARKETS.includes(r.city))&&(!w.q||r.quality===w.q))
-        .map(r=>({city:r.city,q:r.quality,live:r.live,price:buy?r.sell_price_min:r.buy_price_max,date:buy?r.sell_price_min_date:r.buy_price_max_date}))
+        .map(r=>({city:r.city,q:r.quality,live:r.live,price:buy?r.sell_price_min:r.buy_price_max,date:buy?r.sell_price_min_date:r.buy_price_max_date,
+          n:buy?stockUpTo(r.sl,w.price):wantDownTo(r.bl,w.price)}))
         .filter(x=>x.price>0&&ageH(x.date)<=maxAge).sort((a,b)=>buy?a.price-b.price:b.price-a.price)[0];
-      w.now=c?{price:c.price,city:c.city,q:c.q,age:ageH(c.date),live:!!c.live}:null;
+      w.now=c?{price:c.price,city:c.city,q:c.q,age:ageH(c.date),live:!!c.live,n:c.n}:null;
       const ok=c&&(buy?c.price<=w.price:c.price>=w.price);
       if(!ok){w.hit=null;continue}
-      if(w.hit==null||(buy?c.price<w.hit:c.price>w.hit)){w.hit=c.price;hits.push(`${w.name}: ${buy?'продають':'купують'} по ${fmt(c.price)} у ${c.city}`)}
+      if(w.hit==null||(buy?c.price<w.hit:c.price>w.hit)){w.hit=c.price;hits.push(`${w.name}: ${buy?'продають':'купують'} по ${fmt(c.price)} у ${c.city}${c.n?` (${fmt(c.n)} шт)`:''}`)}
     }
     saveWatch(); if(tab==='watch') renderW();
     if(hits.length){
@@ -931,7 +945,7 @@ function renderW(){
     ${nameCell(d)}
     <td class="l">${d.kind==='buy'?'купити, якщо ≤':'продати, якщо ≥'}</td><td><b>${fmt(d.price)}</b></td>
     <td class="l">${d.city||'будь-де'}${d.q>1?`<br><span class="tag">${QUAL[d.q]}</span>`:''}</td>
-    <td>${d.now?`${fmt(d.now.price)}<br><span class="tag">${d.now.city} · ${d.now.live?'з гри':ageTxt(d.now.age)+' тому'}</span>`:'<span class="dim">немає свіжих цін</span>'}</td>
+    <td>${d.now?`${fmt(d.now.price)}<br><span class="tag">${d.now.city} · ${d.now.live?'з гри':ageTxt(d.now.age)+' тому'}</span>${d.now.n==null?'':stockTag(d.now.n,d.kind==='buy'?'по твоїй ціні':'по твоїй ціні купують')}`:'<span class="dim">немає свіжих цін</span>'}</td>
     <td class="l ${d.status===2?'good':'dim'}">${d.status===2?'🔔 спрацювало':d.status===1?'чекаю':'—'}</td>
     <td><button class="sec" data-del="${d.i}" title="Прибрати зі стеження">✕</button></td></tr>`).join('');
   markSort('headW',sortW);
