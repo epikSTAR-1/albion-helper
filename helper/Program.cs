@@ -31,13 +31,9 @@ internal static class Program
 
         ApplicationConfiguration.Initialize();
 
-        if (!File.Exists(Path.Combine(Environment.SystemDirectory, "Npcap", "wpcap.dll")))
+        // Npcap can't be bundled (license): offer a one-click download + install from npcap.com
+        if (!NpcapSetup.Ensure())
         {
-            if (MessageBox.Show("Для роботи потрібен безкоштовний Npcap (він дозволяє читати трафік гри).\n\nВідкрити сторінку завантаження npcap.com?",
-                    Title, MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
-            {
-                Open("https://npcap.com/#download");
-            }
             return;
         }
 

@@ -3,7 +3,7 @@
 Free market helper for **Albion Online** (Europe server). Desktop app with a built-in market tool.
 
 **Download:** [Releases](https://github.com/epikSTAR-1/albion-helper/releases) → `AlbionHelper.zip`, unpack anywhere, run `AlbionHelper.exe`.
-Needs [Npcap](https://npcap.com/#download) (install once, default options). The app updates itself.
+Needs [Npcap](https://npcap.com/#download): if it is missing, the app downloads the official installer from npcap.com and starts it (Npcap's license does not allow bundling it). The app updates itself.
 
 ## Що вміє
 
