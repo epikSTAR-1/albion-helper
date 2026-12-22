@@ -1,0 +1,1228 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><title>Albion Helper</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#14161a;--panel:#1c1f25;--panel2:#22262d;--line:#2e333c;--text:#e8e5de;--muted:#9aa1ad;--dim:#6b7280;--gold:#e0b058;--gold2:#f0c878;--side:200px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 "Segoe UI",sans-serif}
+/* sidebar */
+nav.side{position:fixed;inset:0 auto 0 0;overflow-y:auto;width:var(--side);background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px;gap:4px;z-index:3}
+.brand{display:flex;align-items:center;gap:9px;padding:2px 8px 14px}
+.brand .coin{width:28px;height:28px;border-radius:50%;background:var(--gold);color:#2a1a05;font:700 15px "Segoe UI";display:grid;place-items:center}
+.brand b{font-size:14px}.brand small{display:block;color:var(--dim);font-size:11px}
+.tabs{display:flex;flex-direction:column;gap:3px}
+.tabs button{all:unset;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;color:var(--muted);cursor:pointer;font-weight:600}
+.tabs button:hover{background:var(--panel2);color:var(--text)}
+.tabs button.on{background:#2b2517;color:var(--gold2)}
+.tabs .ic{width:18px;text-align:center;font-size:15px}
+.side .grow{flex:1}
+.side .box{border-top:1px solid var(--line);padding:10px 4px 2px;display:flex;flex-direction:column;gap:6px}
+.side .box .t{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.side .box .r{display:flex;gap:5px}
+.side select,.side input[type=text]{width:100%}
+#donate{display:block;text-align:center;color:var(--gold);text-decoration:none;border:1px solid #5a4a2a;border-radius:7px;padding:7px;margin-top:6px}
+#donate:hover{background:#2b2517}
+/* main */
+main{margin-left:var(--side)}
+header{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px 18px 0}
+.title{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}
+.title h2{margin:0;font-size:18px}
+.title span{color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-start}
+.grp{display:flex;flex-direction:column;gap:7px;min-width:0}
+.grp>.gt{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.grp>.gc{display:flex;flex-wrap:wrap;gap:7px 12px;align-items:center}
+label{display:inline-flex;align-items:center;gap:6px;color:#c3c8d1}
+select,input[type=number],input[type=text],input[type=search]{background:var(--panel2);color:inherit;border:1px solid #3a404b;border-radius:6px;padding:5px 8px;font:inherit;outline:none}
+select:focus,input:focus{border-color:var(--gold)}
+input[type=number]{width:96px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips label{background:var(--panel2);border:1px solid #3a404b;border-radius:999px;padding:4px 11px;cursor:pointer;color:var(--muted);user-select:none}
+.chips label:has(:checked){border-color:var(--gold);color:var(--gold2);background:#2b2517}
+.chips input{display:none}
+button{background:var(--gold);color:#1b1408;border:0;border-radius:7px;padding:9px 26px;font:700 14px "Segoe UI";cursor:pointer}
+button:hover{background:var(--gold2)}
+button.sec{background:var(--panel2);color:var(--text);border:1px solid #3a404b;padding:5px 11px;font-weight:500;font-size:13px}
+button.sec:hover{border-color:var(--gold)}
+button:disabled{opacity:.5;cursor:default}
+#capSum{color:var(--gold2);font-weight:700}
+.actions{display:flex;align-items:center;gap:14px;padding:10px 0 8px}
+#status{color:var(--muted);flex:1}#status.err{color:#ff8d7a}
+#q{width:230px}
+#bar{height:3px;background:var(--panel2);border-radius:3px;overflow:hidden}#fill{height:100%;width:0;background:var(--gold);transition:width .3s}
+details.help{margin:0 0 10px;color:#8b919c;font-size:12.5px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+details.help summary{cursor:pointer;color:var(--muted);font-weight:600}
+details.help[open]{padding-bottom:10px}
+section{padding:12px 18px 30px}
+table{border-collapse:separate;border-spacing:0;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+thead th:first-child{border-top-left-radius:10px}thead th:last-child{border-top-right-radius:10px}
+th,td{padding:7px 10px;border-bottom:1px solid #262a31;text-align:right;white-space:nowrap}
+th{position:sticky;top:var(--hh,150px);background:#20242b;color:var(--muted);font-weight:600;cursor:pointer;user-select:none;font-size:12px}
+th:hover{color:var(--text)}
+td.l,th.l{text-align:left}
+tbody tr:nth-child(even) td{background:#1a1d22}
+tbody tr:hover td{background:#252a32}
+.empty{display:none;padding:40px;text-align:center;color:var(--dim)}
+table:has(tbody:empty)+.empty{display:block}
+.name{cursor:copy;font-weight:600}.id{color:var(--dim);font-size:11px}
+.good{color:#7fd38a}.warn{color:var(--gold)}.bad{color:#ff8d7a}.dim{color:var(--dim)}
+.tag{font-size:11px;color:var(--muted)}
+td.used{box-shadow:inset 3px 0 0 #7fd38a}
+.it{display:flex;align-items:center;gap:8px}.it img{width:40px;height:40px;flex:none;margin:-4px 0}
+.it .n{min-width:0}
+.sums{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.sum{flex:1;min-width:140px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.sum .t{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.04em}.sum b{font-size:16px}
+.route{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+/* window layout: filters stay on top, the results area scrolls on its own (both ways), table header sticks */
+main{height:100vh;display:flex;flex-direction:column;min-width:0}
+header{position:static;flex:none}
+section{flex:1;min-height:0;overflow:auto;padding-top:0!important}
+section>details.help{margin-top:12px}
+section table{width:auto;min-width:100%}
+th{top:0}
+@media (max-width:1600px){th,td{padding:6px 7px}}
+@media (max-width:1350px){body{font-size:12px}th{font-size:11px}th,td{padding:5px 6px}section{padding:10px 12px 20px}header{padding:12px 12px 0}}
+.set{display:flex;flex-direction:column;gap:12px;max-width:760px;padding-top:12px}
+.setbox{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.setbox .t{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.setbox p{margin:-4px 0 4px 24px;font-size:12px;line-height:1.45}
+.setbox .r{display:flex;gap:8px;flex-wrap:wrap}
+.setbox label.off{opacity:.45}
+#firstRun,.topbar{display:flex;align-items:center;gap:10px;margin:12px 18px 0;padding:10px 14px;background:var(--panel);border:1px solid var(--gold);border-radius:8px}
+#firstRun>div,.topbar>div{flex:1;display:flex;flex-direction:column;gap:2px}
+#firstRun .dim,.topbar .dim{font-size:12px}
+[hidden]{display:none!important}
+</style></head><body>
+
+<nav class="side">
+  <div class="brand"><div class="coin">A</div><div><b>Albion Helper</b><small>Європа · безпечні міста</small></div></div>
+  <div class="tabs">
+    <button data-tab="trade" class="on"><span class="ic">⇄</span>Перевезення</button>
+    <button data-tab="plan"><span class="ic">➜</span>Рейс</button>
+    <button data-tab="bm"><span class="ic">☗</span>Чорний ринок</button>
+    <button data-tab="cheap"><span class="ic">%</span>Дешеві топ-речі</button>
+    <button data-tab="vault"><span class="ic">▣</span>Мій склад</button>
+    <button data-tab="craft"><span class="ic">⚒</span>Крафт</button>
+    <button data-tab="watch"><span class="ic">◉</span>Стеження</button>
+    <button data-tab="orders"><span class="ic">☰</span>Мої ордери</button>
+    <button data-tab="journal"><span class="ic">✎</span>Журнал угод</button>
+    <button data-tab="settings"><span class="ic">⚙</span>Налаштування</button>
+  </div>
+  <div class="grow"></div>
+  <div class="box">
+    <div class="t">Пресети</div>
+    <select id="presets"><option value="">—</option></select>
+    <input type="text" id="presetName" placeholder="назва нового пресету">
+    <div class="r"><button class="sec" id="presetSave" style="flex:1">Зберегти</button><button class="sec" id="presetDel" title="Видалити вибраний пресет">✕</button></div>
+  </div>
+  <div class="box">
+    <div class="t">Загальне</div>
+    <label><input type="checkbox" id="prem"> У мене є Premium</label>
+    <a id="donate" hidden target="_blank" rel="noopener" title="Добровільно — усі функції працюють і без цього">❤ Підтримати автора</a>
+  </div>
+</nav>
+
+<main>
+<div id="firstRun" hidden>
+  <div><b>Запускати Albion Helper разом з Windows?</b>
+  <span class="dim">Тихо в треї: сам запише склад, ордери й мастерки, коли зайдеш у гру. Змінити можна в «Налаштуваннях».</span></div>
+  <button id="frYes">Так</button><button class="sec" id="frNo">Ні</button>
+</div>
+<div id="updBar" class="topbar" hidden>
+  <div><b id="updTitle">Є нова версія</b><span class="dim" id="updText">Твої дані, налаштування й стеження залишаться.</span></div>
+  <button id="updGo">Оновити</button><button class="sec" id="updNotes">Що нового</button><button class="sec" id="updLater" title="Нагадати пізніше">✕</button>
+</div>
+<header id="hdr">
+  <div class="title"><h2 id="tabTitle">Перевезення</h2><span id="tabSub"></span></div>
+  <div class="card">
+    <div class="grp"><div class="gt">Гроші й дані</div><div class="gc">
+      <label title="0 або порожньо — без ліміту">Бюджет <input type="number" id="budget" value="800000" step="50000" placeholder="без ліміту"></label>
+      <label title="Ігнорувати ціни, старші за стільки годин">Ціни не старші, год <input type="number" id="maxAge" value="6" min="1" style="width:64px"></label>
+    </div></div>
+
+    <!-- trade + trip planner -->
+    <div class="grp" data-for="plan"><div class="gt">Маршрут</div><div class="gc">
+      <label>Звідки <select id="planFrom"><option value="">будь-яке місто</option></select></label>
+      <label>Куди <select id="planTo"><option value="">будь-яке місто</option></select></label>
+    </div></div>
+    <div class="grp" data-for="trade plan"><div class="gt">Що возити</div><div class="gc"><span class="chips" id="cats"></span></div></div>
+    <div class="grp" data-for="trade plan"><div class="gt">Як торгувати</div><div class="gc">
+      <select id="mode">
+        <option value="best">найкраще з двох</option>
+        <option value="fast">тільки продати одразу</option>
+        <option value="order">тільки ордер на продажу</option>
+      </select>
+      <label>Мін. прибуток % <input type="number" id="minRoi" value="15" style="width:64px"></label>
+    </div></div>
+    <div class="grp" data-for="trade plan"><div class="gt">Вантаж · <span id="capSum">вага не рахується</span></div><div class="gc">
+      <label title="Персонаж без сумки несе 50 кг">Сумка <select id="bag"></select><select id="bagQ"></select></label>
+      <label>Маунт <select id="mount">
+        <option value="">свій</option>
+        <option value="0">без маунта</option>
+        <option value="1503">Віл T3 · 1503 кг</option>
+        <option value="1655">Віл T4 · 1655 кг</option>
+        <option value="1901">Віл T5 · 1901 кг</option>
+        <option value="2237">Віл T6 · 2237 кг</option>
+        <option value="2667">Віл T7 · 2667 кг</option>
+        <option value="3200">Віл T8 · 3200 кг</option>
+        <option value="22521">Мамонт T8 · 22521 кг</option>
+      </select><input type="number" id="mountKg" value="0" step="50" title="вантажопідйомність маунта, кг" style="width:80px"></label>
+      <label>Пиріг <select id="pie"></select></label>
+      <label title="Інші бонуси до ваги, якщо є">+ кг <input type="number" id="charKg" value="0" step="10" style="width:64px"></label>
+    </div></div>
+
+    <!-- cheap -->
+    <div class="grp" data-for="cheap"><div class="gt">Тір і зачарування</div><div class="gc"><span class="chips" id="tiers"></span><span class="chips" id="enchs"></span></div></div>
+    <div class="grp" data-for="cheap"><div class="gt">Що шукати</div><div class="gc"><span class="chips" id="kinds"></span>
+      <label>Знижка від, % <input type="number" id="minDisc" value="30" style="width:64px"></label></div></div>
+
+    <!-- vault -->
+    <div class="grp" data-for="vault"><div class="gt">Склад</div><div class="gc">
+      <select id="vaultLoc"><option value="">усі банки</option></select>
+      <label>Ховати дешевше за <input type="number" id="minVal" value="10000" step="10000"></label>
+      <button class="sec" id="vaultReload">Оновити склад</button>
+    </div></div>
+
+    <!-- black market -->
+    <div class="grp" data-for="bm"><div class="gt">Звідки брати</div><div class="gc">
+      <select id="bmFrom">
+        <option value="Caerleon">ринок Caerleon — нікуди не везти</option>
+        <option value="royal">королівські міста — везти через червону зону</option>
+      </select>
+      <label>Мін. прибуток % <input type="number" id="bmRoi" value="10" style="width:64px"></label>
+    </div></div>
+    <div class="grp" data-for="bm"><div class="gt">Тір і зачарування</div><div class="gc"><span class="chips" id="bmTiers"></span><span class="chips" id="bmEnchs"></span></div></div>
+    <div class="grp" data-for="bm"><div class="gt">Що шукати</div><div class="gc"><span class="chips" id="bmKinds"></span></div></div>
+
+    <!-- watchlist -->
+    <div class="grp" data-for="watch"><div class="gt">Додати предмет</div><div class="gc">
+      <input type="text" id="wName" list="wList" placeholder="назва або ID, напр. Adept's Bag" style="width:260px" autocomplete="off"><datalist id="wList"></datalist>
+      <select id="wKind"><option value="buy">купити, якщо дешевше за</option><option value="sell">продати, якщо дорожче за</option></select>
+      <input type="number" id="wPrice" placeholder="ціна" step="100" style="width:110px">
+      <select id="wCity"><option value="">будь-де</option></select>
+      <select id="wQ"><option value="0">будь-яка якість</option></select>
+      <button class="sec" id="wAdd">Додати</button>
+    </div></div>
+
+    <!-- craft -->
+    <div class="grp" data-for="craft"><div class="gt">Що крафтити</div><div class="gc"><span class="chips" id="craftCats"></span></div></div>
+    <div class="grp" data-for="craft"><div class="gt">Тір і зачарування</div><div class="gc"><span class="chips" id="craftTiers"></span><span class="chips" id="craftEnchs"></span></div></div>
+    <div class="grp" data-for="craft"><div class="gt">Умови крафту</div><div class="gc">
+      <select id="rrr" title="Повернення ресурсів">
+        <option value="15.2">повернення 15,2 % — звичайне місто</option>
+        <option value="24.8">24,8 % — місто з бонусом</option>
+        <option value="43.5">43,5 % — з фокусом</option>
+        <option value="47.9">47,9 % — фокус + бонус</option>
+      </select>
+      <label title="Скільки станція бере за 100 поживності (видно в меню станції)">Податок станції <input type="number" id="fee" value="500" step="50" style="width:70px"></label>
+      <label>Мін. прибуток % <input type="number" id="craftRoi" value="10" style="width:64px"></label>
+    </div></div>
+  </div>
+  <div class="actions">
+    <button id="go">Знайти</button>
+    <div id="status">Налаштуй фільтри і натисни «Знайти».</div>
+    <input type="search" id="q" placeholder="Пошук у результатах…">
+  </div>
+  <div id="bar"><div id="fill"></div></div>
+</header>
+<script src="weights.js"></script>
+<script src="recipes.js"></script>
+<script src="destiny_nodes.js" onerror="window.DESTINY_NODES=null"></script>
+<script src="donate.js" onerror="window.DONATE=null"></script>
+<script>
+// personal data (bank, live prices, orders, journal) lives in the player's own profile folder,
+// which the Albion Helper window serves as data.albion.helper; a plain browser reads files next to the page
+const DATA=location.hostname==='albion.helper'?'https://data.albion.helper/':'';
+for(const n of ['vaults','live','orders','journal','destiny']) document.write(`<script src="${DATA}${n}.js?t=${Date.now()}" onerror="window.${n.toUpperCase()}=null"><\/script>`);
+</script>
+
+<section id="tab-bm" hidden>
+<details class="help"><summary>Як це працює</summary>Чорний ринок у Caerleon скуповує зброю, броню, сумки й плащі через свої заявки «куплю» — продаєш йому одразу. Програма шукає речі, які на звичайному ринку дешевші, ніж за них дає чорний ринок (мінус податок 8 %, з Premium 4 %). <b>Ринок Caerleon</b> — купив і одразу здав у тому ж місті, без дороги. <b>Королівські міста</b> — дешевше, але везти через червоні зони (там можуть вбити й забрати все). Якість має збігатися з тією, яку просить чорний ринок. Ціни чорного ринку змінюються дуже швидко — перед покупкою звір у грі. «Брати шт» — чверть денних продажів чорного ринку.</details>
+<table><thead><tr id="headB"></tr></thead><tbody id="rowsB"></tbody></table>
+<div class="empty">Тут з'являться результати — налаштуй фільтри і натисни кнопку.</div>
+</section>
+
+<section id="tab-watch" hidden>
+<details class="help"><summary>Як це працює</summary>Додай предмет і ціну. <b>Купити, якщо дешевше</b> — спрацює, коли хтось виставить його на продаж за цю ціну або нижче. <b>Продати, якщо дорожче</b> — коли хтось виставить заявку «куплю» за цю ціну або вище. Програма перевіряє ціни кожні 5 хвилин (поки вона відкрита або згорнута в трей) і одразу, коли ти відкриваєш товар на ринку в грі. Коли спрацює — звук і повідомлення біля годинника. Повторне повідомлення — лише якщо ціна стане ще кращою. Список зберігається тільки в тебе.</details>
+<table><thead><tr id="headW"></tr></thead><tbody id="rowsW"></tbody></table>
+<div class="empty">Список порожній — додай предмет угорі.</div>
+</section>
+
+<section id="tab-orders" hidden>
+<details class="help"><summary>Як це працює</summary>Відкрий у грі на ринку вкладку зі своїми ордерами (продаж і купівля) — Albion Helper їх запише. Для кожного ордера видно найкращу ціну конкурентів у тому ж місті: з ринку в грі, якщо ти нещодавно відкривав цей товар, інакше з публічних даних. <b>Перебили</b> — хтось продає дешевше (або купує дорожче), підказка показує, яку ціну поставити.</details>
+<table><thead><tr id="headO"></tr></thead><tbody id="rowsO"></tbody></table>
+<div class="empty">Відкрий у грі свої ордери на ринку — вони з'являться тут.</div>
+</section>
+
+<section id="tab-journal" hidden>
+<details class="help"><summary>Як це працює</summary>Угоди з пошти: відкрий у грі листи «продано» / «куплено» — Albion Helper запише кількість, ціну і місто. <b>Отримано</b> — сума продажів мінус податок. <b>Прибуток по речі</b> — скільки отримав за продане мінус середня ціна, за яку купував ту саму річ (якщо купівлі теж є в журналі).</details>
+<div id="jSummary" style="display:flex;gap:12px;margin-bottom:10px"></div>
+<table><thead><tr id="headJ"></tr></thead><tbody id="rowsJ"></tbody></table>
+<div class="empty">Відкрий у грі пошту з листами про продажі й покупки — угоди з'являться тут.</div>
+</section>
+
+<section id="tab-settings" hidden>
+<div class="set">
+  <div class="setbox" id="setApp">
+    <div class="t">Запуск</div>
+    <label><input type="checkbox" id="sAuto"> Запускати разом з Windows <span class="dim">— тихо в треї біля годинника</span></label>
+    <p class="dim">Так програма точно не пропустить, коли ти зайдеш у гру: сама запише склад, ордери, пошту й мастерки. Вікно не відкривається, гру не чіпає, пам'яті бере мало. Запуск «разом з грою» неможливий без такої ж фонової програми, тому це найкращий варіант.</p>
+    <label><input type="checkbox" id="sClient"> Разом з програмою запускати Albion Data Client</label>
+    <p class="dim" id="sClientNote">Він ділиться цінами з ринку з усіма гравцями — завдяки цьому публічні ціни свіжіші, зокрема для тебе.</p>
+  </div>
+  <div class="setbox">
+    <div class="t">Сповіщення</div>
+    <label id="sSoundRow"><input type="checkbox" id="sSound"> Звук і блимання на панелі задач, коли спрацює стеження</label>
+    <label>Перевіряти ціни стеження кожні <select id="sWatchEvery"><option value="2">2 хв</option><option value="5">5 хв</option><option value="10">10 хв</option><option value="15">15 хв</option><option value="30">30 хв</option></select></label>
+    <div class="r"><button class="sec" id="sTest">Перевірити звук</button></div>
+  </div>
+  <div class="setbox" id="setUpd">
+    <div class="t">Оновлення · <span id="sVersion">версія ?</span></div>
+    <label><input type="checkbox" id="sUpd"> Перевіряти нові версії автоматично</label>
+    <p class="dim">Коли вийде нова версія, вгорі з'явиться кнопка «Оновити». Оновлення ставиться в один клік, твої дані не чіпаються.</p>
+    <div class="r"><button class="sec" id="sUpdCheck">Перевірити зараз</button><button class="sec" id="sUpdPage">Сторінка версій</button></div>
+  </div>
+  <div class="setbox">
+    <div class="t">Дані</div>
+    <p class="dim">Склад, ордери, журнал, мастерки й налаштування зберігаються тільки на цьому комп'ютері, у твоєму профілі Windows. Якщо програму скачає друг — у нього все буде своє.</p>
+    <div class="r"><button class="sec" id="sFolder">Відкрити папку з моїми даними</button><button class="sec" id="sCache">Очистити кеш цін</button><button class="sec" id="sReset">Скинути фільтри</button></div>
+  </div>
+  <p class="dim" id="sBrowser" hidden>Запуск, звук і папка налаштовуються тільки у вікні Albion Helper — тут відкрита звичайна сторінка в браузері.</p>
+</div>
+</section>
+
+<section id="tab-trade">
+<details class="help"><summary>Як це працює</summary>Купуєш в одному місті, продаєш в іншому. <b>Купити одразу</b> — ціна найдешевшого продавця, забираєш зразу. <b>Ордер на покупку</b> — скільки коштувало б виставити свій ордер «куплю» (+2,5 %, треба чекати; якщо він дорожчий за «Купити одразу» — просто купуй одразу). <b>Продати одразу</b> — віддати тому, хто вже чекає з заявкою «куплю» (−8 % податку, гроші зразу). <b>Ордер на продажу</b> — самому виставити на 1 дешевше за найдешевшого продавця і чекати покупця (−8 % −2,5 %; ціна обмежена середньою за тиждень +5 %). Зеленою смужкою позначено варіант, за яким рахується рядок. «Брати шт» обмежено бюджетом, вантажем і чвертю денних продажів. Клік по назві копіює її. Перед покупкою звіряй ціни в грі.</details>
+<table><thead><tr id="headT"></tr></thead><tbody id="rowsT"></tbody></table>
+<div class="empty">Тут з'являться результати — налаштуй фільтри і натисни кнопку.</div>
+</section>
+
+<section id="tab-plan" hidden>
+<details class="help"><summary>Як це працює</summary>Готовий список закупівлі на один рейс. Програма перебирає всі пари міст і для кожної набирає найвигідніші товари, поки не скінчиться <b>бюджет</b> або <b>вантаж</b> (сумка + маунт + пиріг). Кожного товару береться не більше чверті денних продажів у місті продажу, щоб не завалити ринок. Обери маршрут у списку — вгорі підсумок: скільки витратиш, вага й очікуваний прибуток. «Як продати» — продати одразу тому, хто чекає з заявкою «куплю» (гроші зразу), або ордер на продажу (треба чекати). Перед покупкою звіряй ціни в грі.</details>
+<div class="route"><label>Маршрут <select id="planRoute" style="min-width:360px"><option>натисни «Скласти рейс»</option></select></label></div>
+<div class="sums" id="planSum"></div>
+<table><thead><tr id="headP"></tr></thead><tbody id="rowsP"></tbody></table>
+<div class="empty">Тут з'явиться список закупівлі — обери категорії, вантаж і натисни «Скласти рейс».</div>
+</section>
+
+<section id="tab-cheap" hidden>
+<details class="help"><summary>Як це працює</summary>Шукає речі, виставлені набагато дешевше за звичайну ціну. <b>Звичайна ціна</b> — середня ціна реальних продажів за 30 днів (по всіх королівських містах, тієї ж якості); якщо історії немає — медіана цін в інших містах. <b>Продати одразу</b> — чи можна зразу віддати тому, хто чекає з заявкою «куплю» (найнадійніше). <b>Ордер на продажу</b> — прибуток, якщо виставити на продаж за звичайною ціною (треба чекати). Якщо «Продажів/день» 0–1 або «?», продаватиметься довго, а «звичайна ціна» — лише здогадка. Для дорогих речей 7.x–8.x став «Ціни не старші» 24 год. Звіряй у грі.</details>
+<table><thead><tr id="headC"></tr></thead><tbody id="rowsC"></tbody></table>
+<div class="empty">Тут з'являться результати — налаштуй фільтри і натисни кнопку.</div>
+</section>
+
+<section id="tab-vault" hidden>
+<details class="help"><summary>Як це працює</summary>Речі з твоїх банків: відкрий сундук банку в грі — Albion Helper запише його сам, і таблиця оновиться. <b>Тут продати одразу</b> — віддати тому, хто вже чекає з заявкою «куплю» в місті, де лежить. <b>Тут ордер на продажу</b> — самому виставити там же й чекати покупця. <b>Найкраще місто</b> — де вигідніше з урахуванням податку (якщо треба везти — дивись вагу). Ціни рахуються для якості саме твоєї речі. Клік по назві копіює її.</details>
+<table><thead><tr id="headV"></tr></thead><tbody id="rowsV"></tbody></table>
+<div class="empty">Тут з'являться результати — налаштуй фільтри і натисни кнопку.</div>
+</section>
+
+<section id="tab-craft" hidden>
+<details class="help"><summary>Як це працює</summary>Що вигідно скрафтити. <b>Собівартість</b> — матеріали за найдешевшою свіжою ціною у 5 містах (де купувати — наведи мишку) мінус повернення ресурсів (артефакти не повертаються) плюс податок станції. <b>Продаж</b> — продати одразу або ордер на продажу в найкращому місті (−податки). Прибуток на одну річ (для їжі й зілль — на одну штуку з партії). <b>Мастерки</b> — впиши прямо в таблиці: перше поле — майстерність гілки (0–100), друге — спеціалізація саме цього предмета (0–120); збережуться тільки в тебе, перерахунок миттєвий. Від них залежить <b>якість на виході</b> (З — звичайна, Х — хороша, В — видатна, Від — відмінна, Ш — шедевр; кожні 100 очок якості дають ще один кидок, з фокусом +50) і <b>очікувана ціна за 1 шт</b> — середня з урахуванням шансів на кращу якість. Якщо обрано повернення «з фокусом», видно <b>фокус на 1 шт</b> (менше з мастерками) і <b>срібла за 1 фокус</b> — скільки фокус додає прибутку; крафти з найбільшим числом — найкраще місце для фокусу. Матеріали в стаці купуються за кілька лотів, тож реальна ціна трохи вища.</details>
+<table><thead><tr id="headK"></tr></thead><tbody id="rowsK"></tbody></table>
+<div class="empty">Тут з'являться результати — налаштуй фільтри і натисни кнопку.</div>
+</section>
+</main>
+
+<script>
+const API='https://europe.albion-online-data.com/api/v2/stats';
+const ITEMS_URL='https://raw.githubusercontent.com/ao-data/ao-bin-dumps/master/formatted/items.txt';
+const CITIES=['Martlock','Lymhurst','Bridgewatch','Fort Sterling','Thetford'];
+const cityList=CITIES.map(encodeURIComponent).join(',');
+const SETUP=0.025;
+const QUAL={1:'Звичайна',2:'Хороша',3:'Видатна',4:'Відмінна',5:'Шедевр'};
+const CAT={
+  refined:{n:'Рафінат',re:/^T[4-8]_(PLANKS|METALBAR|CLOTH|LEATHER|STONEBLOCK)(_LEVEL[1-3]@[1-3])?$/,on:1},
+  raw:{n:'Сировина',re:/^T[4-8]_(WOOD|ORE|FIBER|HIDE|ROCK)(_LEVEL[1-3]@[1-3])?$/,on:1},
+  food:{n:'Їжа й зілля',re:/^T[1-8]_(MEAL|POTION)_[A-Z0-9_]+(@[1-3])?$/,on:1},
+  bags:{n:'Сумки й плащі',re:/^T[4-8]_(BAG(_INSIGHT)?|CAPE|CAPEITEM_[A-Z0-9_]+)(@[1-3])?$/,on:1},
+  gear:{n:'Спорядження T4–T6',re:/^T[4-6]_(MAIN|2H|OFF|HEAD|ARMOR|SHOES)_[A-Z0-9_]+(@[1-4])?$/,on:0},
+  gear78:{n:'Спорядження T7–T8 (повільно)',re:/^T[78]_(MAIN|2H|OFF|HEAD|ARMOR|SHOES)_[A-Z0-9_]+(@[1-4])?$/,on:0},
+};
+const KINDS={
+  weap:{n:'Зброя',re:/^T\d_(MAIN|2H)_/,on:1},
+  armor:{n:'Броня',re:/^T\d_(HEAD|ARMOR|SHOES)_/,on:1},
+  off:{n:'Офхенд',re:/^T\d_OFF_/,on:1},
+  bagcape:{n:'Сумки й плащі',re:/^T\d_(BAG|CAPE)/,on:1},
+};
+// crafting categories by craftingcategory / id in RECIPES
+const CRAFT={
+  gear:{n:'Зброя й броня',f:(id,c)=>/^T\d_(MAIN|2H|OFF|HEAD|ARMOR|SHOES)_/.test(id),on:1},
+  bags:{n:'Сумки й плащі',f:id=>/^T\d_(BAG|CAPE)/.test(id),on:1},
+  food:{n:'Їжа',f:id=>/^T\d_MEAL_/.test(id),on:1},
+  potion:{n:'Зілля',f:id=>/^T\d_POTION_/.test(id),on:1},
+  refine:{n:'Рафінування',f:id=>/^T\d_(PLANKS|METALBAR|CLOTH|LEATHER|STONEBLOCK)/.test(id),on:1},
+};
+const SKIP=/TOOL|GATHERER|FISHING|_ROYAL|_AVALON_?TOKEN|UNIQUE|_FW_.*_BP|ARTEFACT/;
+// pie carry bonus from game data (FOOD_LOAD_GATHER_P1..P8): T3 = P1..P4, T5 = P3..P6, T7 = P5..P8
+const PIES=[['','без пирога',0]];
+[[3,'Chicken Pie',0.10],[5,'Goose Pie',0.20],[7,'Pork Pie',0.30]].forEach(([t,n,b])=>{for(let e=0;e<4;e++)PIES.push([t+'.'+e,`${n} ${t}.${e} (+${Math.round((b+e*.05)*100)} %)`,b+e*.05])});
+
+// bag max load from wiki.albiononline.com (by tier+enchant level, qualities Normal..Masterpiece); base character load 50 kg
+const BASE_KG=50;
+const BAG_KG={2:[43,45,48,51,57],3:[57,61,64,68,76],4:[76,80,84,88,98],5:[98,103,108,113,125],6:[125,131,137,144,158],7:[158,165,173,181,198],8:[198,207,216,226,247],9:[247,258,269,281,307],10:[307,320,334,349,380],11:[380,396,413,431,469],12:[469,489,509,531,577]};
+const BAGS=[['','без сумки']];
+for(let t=2;t<=8;t++)for(let e=0;e<=(t<4?0:4);e++)BAGS.push([t+'.'+e,'T'+t+'.'+e]);
+const bagKg=(v,q)=>{if(!v)return 0;const [t,e]=v.split('.').map(Number);return BAG_KG[t+e][(+q||1)-1]};
+const $=i=>document.getElementById(i);
+const sleep=t=>new Promise(r=>setTimeout(r,t));
+const fmt=n=>n==null||!isFinite(n)?'—':Math.round(n).toLocaleString('uk-UA');
+const say=(t,e)=>{$('status').textContent=t;$('status').className=e?'err':''};
+const prog=(a,b)=>$('fill').style.width=(b?Math.round(a/b*100):0)+'%';
+const ageH=d=>!d||d.startsWith('0001')?Infinity:(Date.now()-Date.parse(d+'Z'))/36e5;
+const ageTxt=h=>!isFinite(h)?'—':h<1?Math.round(h*60)+' хв':Math.round(h)+' год';
+const tierOf=id=>{const m=id.match(/^T(\d)/),e=id.match(/@(\d)$/);return m?m[1]+'.'+(e?e[1]:'0'):''};
+const weightOf=id=>(typeof WEIGHTS!=='undefined'&&WEIGHTS[id.replace(/@\d$/,'')])||null;
+const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+
+// ---------- controls ----------
+const chips=(el,obj)=>{for(const [k,c] of Object.entries(obj)) $(el).insertAdjacentHTML('beforeend',`<label><input type="checkbox" value="${k}" ${c.on?'checked':''}>${c.n}</label>`)};
+chips('cats',CAT); chips('kinds',KINDS); chips('bmKinds',KINDS);
+chips('bmTiers',{4:{n:'T4',on:0},5:{n:'T5',on:1},6:{n:'T6',on:1},7:{n:'T7',on:1},8:{n:'T8',on:1}});
+chips('bmEnchs',{0:{n:'.0',on:1},1:{n:'.1',on:1},2:{n:'.2',on:0},3:{n:'.3',on:0},4:{n:'.4',on:0}});
+chips('tiers',{6:{n:'T6',on:0},7:{n:'T7',on:1},8:{n:'T8',on:1}});
+chips('enchs',{1:{n:'.1',on:0},2:{n:'.2',on:1},3:{n:'.3',on:1},4:{n:'.4',on:1}});
+chips('craftCats',CRAFT); chips('craftTiers',{4:{n:'T4',on:1},5:{n:'T5',on:1},6:{n:'T6',on:1},7:{n:'T7',on:0},8:{n:'T8',on:0}});
+chips('craftEnchs',{0:{n:'.0',on:1},1:{n:'.1',on:1},2:{n:'.2',on:0},3:{n:'.3',on:0},4:{n:'.4',on:0}});
+$('bag').innerHTML=BAGS.map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
+$('bagQ').innerHTML=Object.entries(QUAL).map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
+$('pie').innerHTML=PIES.map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
+const checked=el=>[...document.querySelectorAll('#'+el+' input:checked')].map(x=>x.value);
+const setChecked=(el,vals)=>document.querySelectorAll('#'+el+' input').forEach(x=>x.checked=vals.includes(x.value));
+for(const s of ['planFrom','planTo']) $(s).innerHTML+=CITIES.map(x=>`<option>${x}</option>`).join('');
+const FIELDS=['bmFrom','bmRoi','planFrom','planTo','budget','maxAge','minRoi','mode','bag','bagQ','charKg','mount','mountKg','pie','minDisc','vaultLoc','minVal','rrr','fee','craftRoi'];
+const CHIPS=['cats','tiers','enchs','kinds','bmKinds','bmTiers','bmEnchs','craftCats','craftTiers','craftEnchs'];
+let tab='trade';
+const TAB_INFO={
+  trade:['Перевезення','купи в одному місті — продай в іншому'],
+  plan:['Рейс','готовий список закупівлі на одну поїздку'],
+  bm:['Чорний ринок','купи на ринку — продай на чорний ринок у Caerleon'],
+  watch:['Стеження','повідомлю, коли ціна стане вигідною'],
+  cheap:['Дешеві топ-речі','речі 6.x–8.x, виставлені нижче звичайної ціни'],
+  vault:['Мій склад','що з банку вигідно продати і де'],
+  craft:['Крафт','що вигідно скрафтити зараз'],
+  orders:['Мої ордери','чи тебе не перебили'],
+  journal:['Журнал угод','скільки реально заробив'],
+  settings:['Налаштування','запуск, сповіщення, дані'],
+};
+function cfg(){
+  const c={tab,prem:$('prem').checked};
+  for(const k of CHIPS) c[k]=checked(k);
+  for(const f of FIELDS) c[f]=$(f).type==='number'?+$(f).value||0:$(f).value;
+  c.pieBonus=(PIES.find(p=>p[0]===c.pie)||PIES[0])[2];
+  c.bagKg=bagKg(c.bag,c.bagQ);
+  // nothing chosen (no bag, no mount, no extra) = weight is ignored
+  const any=c.bag||c.mountKg>0||c.charKg>0||c.mount==='0';
+  c.cap=any?(BASE_KG+c.bagKg+c.charKg+c.mountKg)*(1+c.pieBonus):0;
+  c.lim=c.budget>0?c.budget:Infinity; // 0 or empty = unlimited
+  return c;
+}
+function apply(c){
+  if(!c) return;
+  for(const f of FIELDS) if(c[f]!=null) $(f).value=c[f];
+  $('prem').checked=!!c.prem;
+  for(const k of CHIPS) if(c[k]) setChecked(k,c[k]);
+  if(c.tab) showTab(c.tab);
+  updCap();
+}
+function updCap(){const c=cfg();$('capSum').textContent=c.cap>0?fmt(c.cap)+' кг':'вага не рахується'; localStorage.setItem('ao_cfg',JSON.stringify(c))}
+$('mount').onchange=()=>{if($('mount').value!=='') $('mountKg').value=$('mount').value;updCap()};
+$('mountKg').oninput=()=>{$('mount').value='';updCap()};
+document.querySelector('header').addEventListener('change',updCap);
+function showTab(t){
+  tab=t;
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  document.querySelectorAll('[data-for]').forEach(e=>e.hidden=!e.dataset.for.split(' ').includes(t));
+  for(const s of document.querySelectorAll('section[id^=tab-]')) s.hidden=s.id!=='tab-'+t;
+  for(const e of document.querySelectorAll('#hdr .card,#hdr .actions,#bar')) e.hidden=t==='settings';
+  const [title,sub]=TAB_INFO[t]; $('tabTitle').textContent=title; $('tabSub').textContent=sub;
+  $('q').value='';
+  $('go').textContent={plan:'Скласти рейс',watch:'Перевірити зараз',vault:'Оцінити склад',orders:'Перевірити ордери',journal:'Показати журнал'}[t]||'Знайти';
+}
+document.querySelector('.tabs').onclick=e=>{if(e.target.dataset.tab){showTab(e.target.dataset.tab);updCap()}};
+// presets
+const presets=()=>JSON.parse(localStorage.getItem('ao_presets')||'{}');
+function fillPresets(sel){$('presets').innerHTML='<option value="">—</option>'+Object.keys(presets()).map(n=>`<option ${n===sel?'selected':''}>${n.replace(/</g,'&lt;')}</option>`).join('')}
+$('presetSave').onclick=()=>{const n=$('presetName').value.trim()||$('presets').value;if(!n)return say('Впишіть назву пресету',1);
+  const p=presets();p[n]=cfg();localStorage.setItem('ao_presets',JSON.stringify(p));fillPresets(n);$('presetName').value='';say('Пресет «'+n+'» збережено')};
+$('presetDel').onclick=()=>{const n=$('presets').value;if(!n)return;const p=presets();delete p[n];localStorage.setItem('ao_presets',JSON.stringify(p));fillPresets();say('Пресет «'+n+'» видалено')};
+$('presets').onchange=()=>{const n=$('presets').value;if(n){apply(presets()[n]);say('Завантажено пресет «'+n+'»')}};
+fillPresets(); apply(JSON.parse(localStorage.getItem('ao_cfg')||'null')); showTab(tab); updCap();
+new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('hdr').offsetHeight+'px')).observe($('hdr'));
+
+// ---------- network ----------
+let last=0;
+// answers are reused: sales history changes once a day (keep 60 min), prices keep 2 min — repeat searches are instant
+const CACHE=new Map();
+async function get(url){
+  const ttl=url.includes('/history/')?60*60e3:2*60e3, hit=CACHE.get(url);
+  if(hit&&Date.now()-hit.t<ttl) return structuredClone(hit.data);
+  const data=await fetchApi(url);
+  CACHE.set(url,{t:Date.now(),data:structuredClone(data)});
+  return data;
+}
+async function fetchApi(url){
+  for(let a=0;a<6;a++){
+    const w=last+800-Date.now(); if(w>0) await sleep(w); last=Date.now();
+    let r; try{ r=await fetch(url) }catch(e){ await sleep(3000); continue }
+    if(r.status===429){ say('API просить пригальмувати, чекаю '+(15*(a+1))+' с…'); await sleep(15000*(a+1)); continue }
+    if(!r.ok) throw Error('HTTP '+r.status);
+    return r.json();
+  }
+  throw Error('API не відповідає (ліміт запитів). Спробуйте за кілька хвилин.');
+}
+function batches(ids,base,suffix){
+  const out=[];let cur=[];
+  const len=a=>(base+a.map(encodeURIComponent).join(',')+suffix).length;
+  for(const id of ids){ if(cur.length&&len([...cur,id])>3800){out.push(cur);cur=[]} cur.push(id) }
+  if(cur.length) out.push(cur); return out;
+}
+async function fetchAll(kind,ids,suffix,label,from,total){
+  const base=API+'/'+kind+'/', parts=batches(ids,base,suffix), out=[];
+  for(let i=0;i<parts.length;i++){
+    say(`${label}: пакет ${i+1} з ${parts.length}…`); prog(from+i/parts.length,total);
+    out.push(...await get(base+parts[i].map(encodeURIComponent).join(',')+suffix));
+  }
+  return kind==='prices'?applyLive(out,ids,/qualities=1(&|$)/.test(suffix)?'1':null):out;
+}
+// prices the player saw on the in-game market (Albion Helper, live.js) override older public data
+const apiDate=ms=>new Date(ms).toISOString().slice(0,19);
+function applyLive(rows,ids,onlyQ){
+  if(!window.LIVE) return rows;
+  const want=new Set(ids), byKey=new Map(rows.map(r=>[r.item_id+'|'+r.quality+'|'+r.city,r]));
+  let used=0;
+  for(const [key,l] of Object.entries(LIVE)){
+    const [id,q,city]=key.split('|'); if(!want.has(id)||(onlyQ&&q!==onlyQ)) continue;
+    let r=byKey.get(key);
+    if(!r){ r={item_id:id,quality:+q,city,sell_price_min:0,sell_price_min_date:'0001-01-01T00:00:00',buy_price_max:0,buy_price_max_date:'0001-01-01T00:00:00'}; rows.push(r); byKey.set(key,r) }
+    const t=apiDate(l.T);
+    if(l.S&&t>r.sell_price_min_date){r.sell_price_min=l.S;r.sell_price_min_date=t;r.live=1;used++}
+    if(l.B&&t>r.buy_price_max_date){r.buy_price_max=l.B;r.buy_price_max_date=t;r.live=1;used++}
+  }
+  if(used) liveUsed+=used;
+  return rows;
+}
+let liveUsed=0;
+let NAMES=null, IDX={};
+async function items(){
+  if(NAMES) return NAMES;
+  let txt=localStorage.getItem('ao_items'), t=+localStorage.getItem('ao_items_t')||0;
+  if(!txt||Date.now()-t>7*864e5){
+    say('Завантажую список предметів…');
+    txt=await (await fetch(ITEMS_URL)).text();
+    try{localStorage.setItem('ao_items',txt);localStorage.setItem('ao_items_t',Date.now())}catch(e){}
+  }
+  NAMES={}; IDX={};
+  for(const line of txt.split('\n')){ const m=line.match(/^\s*(\d+):\s*(\S+)\s*(?::\s*(.*?))?\s*$/); if(m){ NAMES[m[2]]=m[3]||m[2]; IDX[m[1]]=m[2] } }
+  return NAMES;
+}
+// history -> {id:{quality:{city:{day,avg}, all:{day,avg}}}}
+function digestHistory(rows,days=7){
+  const out={};
+  for(const h of rows){
+    const pts=(h.data||[]).filter(d=>Date.now()-Date.parse(d.timestamp+'Z')<(days+1)*864e5); if(!pts.length) continue;
+    const q=((out[h.item_id]??={})[h.quality]??={});
+    const n=pts.reduce((s,d)=>s+d.item_count,0), sum=pts.reduce((s,d)=>s+d.avg_price*d.item_count,0);
+    q[h.location]={day:n/days,avg:n?sum/n:null,n,sum};
+    const a=(q.all??={n:0,sum:0}); a.n+=n; a.sum+=sum; a.day=a.n/days; a.avg=a.n?a.sum/a.n:null;
+  }
+  return out;
+}
+
+// item picture from the official render service (cached by the browser); hidden if it fails
+const ICON='https://render.albiononline.com/v1/item/';
+const nameCell=(d,extra='')=>`<td class="l"><div class="it"><img loading="lazy" alt="" src="${ICON}${encodeURIComponent(d.id)}.png?size=64&quality=${d.q??d.Q??1}" onerror="this.style.visibility='hidden'"><div class="n"><span class="name" title="Копіювати назву">${d.name}</span><br><span class="id">${d.id}${extra}</span></div></div></td>`;
+
+// ---------- tab 1: trade between cities ----------
+let resT=[],sortT={k:'exp',d:-1};
+async function runTrade(c){
+  const {deals:all,count}=await tradeDeals(c);
+  const best=new Map();
+  for(const d of all){
+    const x={...d,qty:Math.min(Math.floor(c.lim/d.cost),d.maxQty,d.capQty)};
+    if(x.qty<1) continue;
+    x.kg=x.w==null?null:x.qty*x.w; x.exp=x.qty*x.profit;
+    if(!best.has(d.id)||x.exp>best.get(d.id).exp) best.set(d.id,x);
+  }
+  resT=[...best.values()]; renderT();
+  return `Готово: ${resT.length} вигідних угод із ${count} предметів.`;
+}
+// every profitable (item, buy city, sell city) with daily volume — shared by trade and trip planner
+async function tradeDeals(c){
+  if(!c.cats.length) throw Error('Оберіть хоча б одну категорію');
+  const names=await items();
+  const ids=Object.keys(names).filter(id=>c.cats.some(k=>CAT[k].re.test(id)&&!(k.startsWith('gear')&&SKIP.test(id))));
+  const prices={};
+  for(const p of await fetchAll('prices',ids,'.json?locations='+cityList+'&qualities=1','Ціни',0,2)) (prices[p.item_id]??={})[p.city]=p;
+  const tax=c.prem?0.04:0.08, fresh=d=>ageH(d)<=c.maxAge;
+  const capOf=id=>{const w=weightOf(id);return w&&c.cap>0?Math.floor(c.cap/w):Infinity};
+  const pairs=(id,hist)=>{
+    const P=prices[id], out=[]; if(!P) return out;
+    for(const A of CITIES){
+      const a=P[A]; if(!a||!a.sell_price_min||!fresh(a.sell_price_min_date)) continue;
+      for(const B of CITIES){
+        const b=P[B]; if(B===A||!b) continue;
+        const d={id,A,B,cost:a.sell_price_min,costAge:ageH(a.sell_price_min_date),
+          order:a.buy_price_max&&fresh(a.buy_price_max_date)?Math.round((a.buy_price_max+1)*(1+SETUP)):null};
+        if(b.buy_price_max&&fresh(b.buy_price_max_date)){d.fsPrice=b.buy_price_max;d.fsAge=ageH(b.buy_price_max_date);d.fs=b.buy_price_max*(1-tax)-d.cost}
+        if(b.sell_price_min&&fresh(b.sell_price_min_date)){
+          let p=b.sell_price_min-1; const avg=hist?.[B]?.avg;
+          if(avg&&p>avg*1.05){p=Math.round(avg*1.05);d.capped=true}
+          d.soPrice=p; d.soAge=ageH(b.sell_price_min_date); d.so=p*(1-tax-SETUP)-d.cost;
+        }
+        d.profit=c.mode==='fast'?d.fs:c.mode==='order'?d.so:Math.max(d.fs??-Infinity,d.so??-Infinity);
+        if(d.profit==null||!isFinite(d.profit)) continue;
+        d.how=c.mode==='fast'?'fs':c.mode==='order'?'so':(d.profit===d.fs?'fs':'so');
+        d.roi=d.profit/d.cost*100; out.push(d);
+      }
+    }
+    return out;
+  };
+  const top=ids.map(id=>{const p=pairs(id).filter(d=>d.profit>0&&d.roi>=c.minRoi);
+      return p.length?{id,score:Math.max(...p.map(d=>d.profit*Math.min(c.lim/d.cost,capOf(id))))}:null})
+    .filter(Boolean).sort((x,y)=>y.score-x.score).slice(0,200).map(x=>x.id);
+  const hist=digestHistory(await fetchAll('history',top,'.json?locations='+cityList+'&qualities=1&time-scale=24','Обсяги продажів',1,2));
+  const deals=[];
+  for(const id of top){
+    const H=hist[id]?.[1];
+    for(const d of pairs(id,H)){
+      d.vol=H?.[d.B]?.day; if(d.vol==null||d.profit<=0||d.roi<c.minRoi) continue;
+      d.w=weightOf(id); d.maxQty=Math.max(1,Math.floor(d.vol*0.25)); d.capQty=capOf(id);
+      d.name=names[id]; d.tier=tierOf(id); deals.push(d);
+    }
+  }
+  return {deals,count:ids.length};
+}
+
+// ---------- tab: trip planner — one route, a full cart within budget and weight ----------
+let resP=[],sortP={k:'exp',d:-1},routesP=[];
+function fillCart(list,c){
+  // greedy by profit per unit of the scarcest resource (silver and/or kg)
+  const useKg=c.cap>0, useMoney=isFinite(c.lim);
+  const rate=d=>{const cost=(useMoney?d.cost/c.lim:0), kg=(useKg?(d.w??0)/c.cap:0), r=Math.max(cost,kg); return r>0?d.profit/r:d.profit};
+  let money=c.lim, kg=useKg?c.cap:Infinity; const cart=[];
+  for(const d of [...list].sort((a,b)=>rate(b)-rate(a))){
+    let q=Math.min(d.maxQty,Math.floor(money/d.cost),d.w?Math.floor(kg/d.w):Infinity);
+    if(!isFinite(q)) q=d.maxQty;
+    if(q<1) continue;
+    const x={...d,qty:q,spend:q*d.cost,kg:d.w==null?null:q*d.w,exp:q*d.profit,sell:d.how==='fs'?d.fsPrice:d.soPrice};
+    money-=x.spend; if(d.w) kg-=x.kg; cart.push(x);
+  }
+  return {cart,spend:cart.reduce((s,x)=>s+x.spend,0),kg:cart.reduce((s,x)=>s+(x.kg||0),0),exp:cart.reduce((s,x)=>s+x.exp,0)};
+}
+async function runPlan(c){
+  const {deals,count}=await tradeDeals(c);
+  const groups=new Map();
+  for(const d of deals){
+    if(c.planFrom&&d.A!==c.planFrom||c.planTo&&d.B!==c.planTo) continue;
+    const k=d.A+'|'+d.B; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(d);
+  }
+  routesP=[...groups].map(([k,list])=>{const [A,B]=k.split('|');return {A,B,...fillCart(list,c)}}).filter(r=>r.cart.length).sort((a,b)=>b.exp-a.exp).slice(0,15);
+  $('planRoute').innerHTML=routesP.map((r,i)=>`<option value="${i}">${r.A} → ${r.B} · +${fmt(r.exp)} срібла · ${r.cart.length} товарів</option>`).join('')||'<option>немає вигідних маршрутів</option>';
+  showRoute(0);
+  return routesP.length?`Готово: ${routesP.length} маршрутів із ${count} предметів. Найкращий: ${routesP[0].A} → ${routesP[0].B}.`:'Вигідних маршрутів не знайдено — зменш мін. прибуток або збільш «Ціни не старші».';
+}
+function showRoute(i){
+  const r=routesP[i]; resP=r?r.cart:[];
+  $('planSum').innerHTML=r?[['Маршрут',r.A+' → '+r.B],['Витратиш',fmt(r.spend)],['Вага',r.kg?fmt(r.kg)+' кг':'—'],['Прибуток',`<span class="good">+${fmt(r.exp)}</span>`]]
+    .map(([t,v])=>`<div class="sum"><div class="t">${t}</div><b>${v}</b></div>`).join(''):'';
+  renderP();
+}
+$('planRoute').onchange=()=>showRoute(+$('planRoute').value);
+const COLS_P=[['name','Предмет','l'],['tier','Тір'],['cost','Купити по'],['qty','Скільки'],['spend','Витратиш'],['how','Як продати','l'],['sell','Продати по'],['profit','Прибуток/шт'],['kg','Вага'],['vol','Продажів/день'],['exp','Прибуток']];
+function renderP(){
+  $('rowsP').innerHTML=sorted(resP,sortP).map(d=>`<tr>
+    ${nameCell(d)}
+    <td>${d.tier}</td><td>${fmt(d.cost)}<br><span class="tag">${ageTxt(d.costAge)} тому</span></td>
+    <td><b>${fmt(d.qty)}</b></td><td>${fmt(d.spend)}</td>
+    <td class="l">${d.how==='fs'?'продати одразу':'ордер на продажу'}</td>
+    <td>${fmt(d.how==='fs'?d.fsPrice:d.soPrice)}</td>
+    <td class="good">+${fmt(d.profit)}</td><td class="dim">${d.kg==null?'?':fmt(d.kg)+' кг'}</td>
+    <td class="${d.vol<3?'warn':''}">${d.vol<10?d.vol.toFixed(1):fmt(d.vol)}</td>
+    <td class="good"><b>${fmt(d.exp)}</b></td></tr>`).join('');
+  markSort('headP',sortP);
+}
+const cellT=(profit,price,note,used)=>profit==null?'<td class="dim">—</td>':
+  `<td class="${used?'used':''}"><span class="${profit>0?'good':'bad'}">${profit>0?'+':''}${fmt(profit)}</span>/шт<br><span class="tag">по ${fmt(price)} · ${note}</span></td>`;
+const COLS_T=[['name','Предмет','l'],['tier','Тір'],['A','Купити в','l'],['cost','Купити одразу'],['order','Ордер на покупку'],['B','Продати в','l'],
+  ['fs','Продати одразу'],['so','Ордер на продажу'],['roi','ROI %'],['w','Вага/шт'],['vol','Продажів/день'],['qty','Брати шт'],['kg','Вага рейсу'],['exp','Прибуток за рейс']];
+function renderT(){
+  $('rowsT').innerHTML=sorted(resT,sortT).map(d=>`<tr>
+    ${nameCell(d)}
+    <td>${d.tier}</td><td class="l">${d.A}</td>
+    <td>${fmt(d.cost)}<br><span class="tag">${ageTxt(d.costAge)} тому</span></td>
+    <td class="dim">${fmt(d.order)}</td><td class="l">${d.B}</td>
+    ${cellT(d.fs,d.fsPrice,ageTxt(d.fsAge)+' тому',d.how==='fs')}
+    ${cellT(d.so,d.soPrice,d.capped?'<span class="warn" title="Найдешевша пропозиція завищена; взято середню ціну продажів за тиждень +5 %">≈ середня</span>':ageTxt(d.soAge)+' тому',d.how==='so')}
+    <td class="${d.roi>150?'bad':d.roi>60?'warn':'good'}">${Math.round(d.roi)}</td>
+    <td class="dim">${d.w==null?'?':d.w+' кг'}</td>
+    <td class="${d.vol<3?'warn':''}">${d.vol<10?d.vol.toFixed(1):fmt(d.vol)}</td>
+    <td>${fmt(d.qty)}</td><td class="dim">${d.kg==null?'?':fmt(d.kg)+' кг'}</td>
+    <td class="good"><b>${fmt(d.exp)}</b></td></tr>`).join('');
+  markSort('headT',sortT);
+}
+
+// ---------- tab 2: cheap high-tier items ----------
+let resC=[],sortC={k:'best',d:-1};
+async function runCheap(c){
+  if(!c.tiers.length||!c.enchs.length||!c.kinds.length) throw Error('Оберіть тір, зачарування і тип речей');
+  const names=await items();
+  const ids=Object.keys(names).filter(id=>{
+    const m=id.match(/^T(\d)_.*@(\d)$/); if(!m||!c.tiers.includes(m[1])||!c.enchs.includes(m[2])||SKIP.test(id)) return false;
+    return c.kinds.some(k=>KINDS[k].re.test(id));
+  });
+  if(!ids.length) throw Error('Немає предметів під ці фільтри');
+  const tax=c.prem?0.04:0.08, fresh=d=>ageH(d)<=c.maxAge;
+  const P={}; // id -> quality -> city -> row
+  for(const p of await fetchAll('prices',ids,'.json?locations='+cityList,`Ціни (${ids.length} речей)`,0,2))
+    ((P[p.item_id]??={})[p.quality]??={})[p.city]=p;
+  const build=(id,q,hist)=>{
+    const rows=P[id]?.[q]; if(!rows) return [];
+    const sells=CITIES.filter(x=>rows[x]?.sell_price_min&&fresh(rows[x].sell_price_min_date));
+    let fsCity=null,fsPrice=0;
+    for(const x of CITIES){const r=rows[x];if(r?.buy_price_max&&fresh(r.buy_price_max_date)&&r.buy_price_max>fsPrice){fsPrice=r.buy_price_max;fsCity=x}}
+    const H=hist?.[id]?.[q];
+    const out=[];
+    for(const X of sells){
+      const p=rows[X].sell_price_min; if(p>c.lim) continue;
+      const others=sells.filter(y=>y!==X).map(y=>rows[y].sell_price_min);
+      const fair=H?.all?.avg??median(others);
+      const d={id,q,city:X,price:p,age:ageH(rows[X].sell_price_min_date),fair,fairSrc:H?.all?.avg?'середня за 30 дн':'медіана інших міст',vol:H?.all?.day};
+      d.disc=fair?(1-p/fair)*100:null;
+      d.fs=fsPrice?fsPrice*(1-tax)-p:null; d.fsCity=fsCity; d.fsPrice=fsPrice;
+      d.so=fair?fair*(1-tax-SETUP)-p:null;
+      d.best=Math.max(d.fs??-Infinity,(d.disc>=c.minDisc?d.so:null)??-Infinity);
+      if(d.best>0) out.push(d);
+    }
+    return out;
+  };
+  const cand=[];
+  for(const id in P) for(const q in P[id]) for(const d of build(id,q)) cand.push(d);
+  cand.sort((a,b)=>b.best-a.best);
+  const topIds=[...new Set(cand.map(d=>d.id))].slice(0,150);
+  const hist=digestHistory(await fetchAll('history',topIds,'.json?locations='+cityList+'&time-scale=24','Історія продажів',1,2),30);
+  const res=[];
+  for(const id of topIds) for(const q in P[id]) for(const d of build(id,q,hist)){
+    if(d.fair&&d.price<d.fair*0.05) continue; // almost certainly a typo/bait listing or broken data
+    d.name=names[id]; d.tier=tierOf(id); res.push(d);
+  }
+  resC=res; renderC();
+  return `Готово: ${res.length} дешевих лотів серед ${ids.length} речей.`;
+}
+const COLS_C=[['name','Предмет','l'],['tier','Тір'],['q','Якість','l'],['city','Де лежить','l'],['price','Ціна'],['fair','Звичайна ціна'],['disc','Знижка %'],
+  ['fs','Продати одразу'],['so','Ордер на продажу'],['vol','Продажів/день'],['best','Найкращий прибуток']];
+function renderC(){
+  $('rowsC').innerHTML=sorted(resC,sortC).map(d=>`<tr>
+    ${nameCell(d)}
+    <td><b>${d.tier}</b></td><td class="l">${QUAL[d.q]||d.q}</td><td class="l">${d.city}</td>
+    <td>${fmt(d.price)}<br><span class="tag">${ageTxt(d.age)} тому</span></td>
+    <td>${fmt(d.fair)}<br><span class="tag">${d.fairSrc}</span></td>
+    <td class="${d.disc>=60?'warn':'good'}">${d.disc==null?'—':Math.round(d.disc)}</td>
+    ${d.fs==null?'<td class="dim">—</td>':`<td><span class="${d.fs>0?'good':'bad'}">${d.fs>0?'+':''}${fmt(d.fs)}</span><br><span class="tag">${d.fsCity}, по ${fmt(d.fsPrice)}</span></td>`}
+    ${d.so==null?'<td class="dim">—</td>':`<td class="${d.so>0?'good':'bad'}">${d.so>0?'+':''}${fmt(d.so)}</td>`}
+    <td class="${d.vol==null||d.vol<1?'warn':''}">${d.vol==null?'?':d.vol<10?d.vol.toFixed(1):fmt(d.vol)}</td>
+    <td class="good"><b>${fmt(d.best)}</b></td></tr>`).join('');
+  markSort('headC',sortC);
+}
+
+// ---------- tab: Black Market (Caerleon) — buy on a market, sell into a Black Market buy order ----------
+const BM='Black Market';
+let resB=[],sortB={k:'exp',d:-1};
+async function runBM(c){
+  if(!c.bmTiers.length||!c.bmEnchs.length||!c.bmKinds.length) throw Error('Оберіть тір, зачарування і тип речей');
+  const names=await items();
+  const ids=Object.keys(names).filter(id=>{
+    const m=id.match(/^T(\d)_(MAIN|2H|OFF|HEAD|ARMOR|SHOES|BAG|CAPE)[A-Z0-9_]*(?:@(\d))?$/);
+    return m&&c.bmTiers.includes(m[1])&&c.bmEnchs.includes(m[3]||'0')&&!SKIP.test(id)&&c.bmKinds.some(k=>KINDS[k].re.test(id));
+  });
+  if(!ids.length) throw Error('Немає предметів під ці фільтри');
+  const from=c.bmFrom==='royal'?CITIES:[c.bmFrom||'Caerleon'];
+  const locs=[...from,BM].map(encodeURIComponent).join(',');
+  const tax=c.prem?0.04:0.08, fresh=d=>ageH(d)<=c.maxAge;
+  const P={}; // id -> quality -> city -> row
+  for(const p of await fetchAll('prices',ids,'.json?locations='+locs,`Ціни (${ids.length} речей)`,0,2)) ((P[p.item_id]??={})[p.quality]??={})[p.city]=p;
+  const build=(id,q,H)=>{
+    const rows=P[id]?.[q], bm=rows?.[BM]; if(!bm?.buy_price_max||!fresh(bm.buy_price_max_date)) return null;
+    let best=null;
+    for(const X of from){const r=rows[X]; if(r?.sell_price_min&&fresh(r.sell_price_min_date)&&(!best||r.sell_price_min<best.cost)) best={city:X,cost:r.sell_price_min,costAge:ageH(r.sell_price_min_date)}}
+    if(!best||best.cost>c.lim) return null;
+    const d={id,q:+q,...best,bm:bm.buy_price_max,bmAge:ageH(bm.buy_price_max_date)};
+    d.profit=d.bm*(1-tax)-d.cost; d.roi=d.profit/d.cost*100;
+    if(d.profit<=0||d.roi<c.bmRoi) return null;
+    d.vol=H?.[id]?.[q]?.[BM]?.day;
+    d.qty=Math.max(1,Math.min(Math.floor(c.lim/d.cost),d.vol==null?1:Math.max(1,Math.floor(d.vol*0.25))));
+    d.exp=d.qty*d.profit; d.red=d.city!=='Caerleon';
+    return d;
+  };
+  const cand=[];
+  for(const id in P) for(const q in P[id]){const d=build(id,q); if(d) cand.push(d)}
+  cand.sort((a,b)=>b.profit-a.profit);
+  const top=[...new Set(cand.map(d=>d.id))].slice(0,150);
+  const hist=top.length?digestHistory(await fetchAll('history',top,'.json?locations='+encodeURIComponent(BM)+'&time-scale=24','Продажі чорного ринку',1,2),7):{};
+  const res=[];
+  for(const id of top) for(const q in P[id]){const d=build(id,q,hist); if(d){d.name=names[id];d.tier=tierOf(id);res.push(d)}}
+  resB=res; renderB();
+  return `Готово: ${res.length} вигідних угод із ${ids.length} речей.`+(c.bmFrom!=='Caerleon'?' Увага: дорога до Caerleon — через червоні зони.':'');
+}
+const COLS_B=[['name','Предмет','l'],['tier','Тір'],['q','Якість','l'],['city','Купити в','l'],['cost','Ціна'],['bm','Чорний ринок купує'],['profit','Прибуток/шт'],['roi','ROI %'],['vol','Продажів ЧР/день'],['qty','Брати шт'],['exp','Прибуток']];
+function renderB(){
+  $('rowsB').innerHTML=sorted(resB,sortB).map(d=>`<tr>
+    ${nameCell(d)}
+    <td><b>${d.tier}</b></td><td class="l">${QUAL[d.q]||d.q}</td>
+    <td class="l">${d.city}${d.red?'<br><span class="tag bad">через червону зону</span>':''}</td>
+    <td>${fmt(d.cost)}<br><span class="tag">${ageTxt(d.costAge)} тому</span></td>
+    <td>${fmt(d.bm)}<br><span class="tag">${ageTxt(d.bmAge)} тому</span></td>
+    <td class="good">+${fmt(d.profit)}</td>
+    <td class="${d.roi>150?'bad':d.roi>60?'warn':'good'}">${Math.round(d.roi)}</td>
+    <td class="${d.vol==null||d.vol<1?'warn':''}">${d.vol==null?'?':d.vol<10?d.vol.toFixed(1):fmt(d.vol)}</td>
+    <td>${fmt(d.qty)}</td><td class="good"><b>${fmt(d.exp)}</b></td></tr>`).join('');
+  markSort('headB',sortB);
+}
+
+// ---------- shared table helpers ----------
+function sorted(arr,s){
+  const v=x=>x[s.k]==null||(typeof x[s.k]==='number'&&!isFinite(x[s.k]))?-Infinity:x[s.k];
+  const q=$('q').value.trim().toLowerCase();
+  if(q) arr=arr.filter(x=>(x.name||'').toLowerCase().includes(q)||(x.id||'').toLowerCase().includes(q));
+  return [...arr].sort((x,y)=>typeof v(x)==='string'?s.d*String(v(x)).localeCompare(v(y)):s.d*(v(x)-v(y))).slice(0,400);
+}
+function head(el,cols,s,render){
+  $(el).innerHTML=cols.map(([k,t,l])=>`<th class="${l||''}" data-k="${k}">${t}</th>`).join('');
+  $(el).onclick=e=>{const k=e.target.dataset.k;if(!k)return;s.d=k===s.k?-s.d:-1;s.k=k;render()};
+}
+function markSort(el,s){document.querySelectorAll('#'+el+' th').forEach(th=>th.style.color=th.dataset.k===s.k?'#e0b058':'')}
+head('headT',COLS_T,sortT,renderT); head('headC',COLS_C,sortC,renderC);
+document.addEventListener('click',e=>{if(e.target.classList.contains('name')){navigator.clipboard.writeText(e.target.textContent);say('Скопійовано: '+e.target.textContent)}});
+$('q').oninput=()=>({trade:renderT,cheap:renderC,vault:renderV,craft:renderK,orders:renderO,journal:renderJ})[tab]();
+
+// ---------- tab 3: my storage (Vaults.json from Statistics Analysis Tool -> vaults.js) ----------
+const LOCS={'0007':'Thetford','1002':'Lymhurst','2004':'Bridgewatch','3008':'Martlock','4002':'Fort Sterling','3005':'Caerleon','5003':'Brecilien'};
+const MARKETS=[...CITIES,'Caerleon','Brecilien'];
+const locName=v=>{const m=/(?:Bank of|Банк)\s+(.+)$/i.exec(v.Location||'');if(m)return m[1].trim();return LOCS[v.Location]||LOCS[v.MainLocationIndex]||v.Location||'?'};
+function vaultCities(){
+  const cur=$('vaultLoc').value||JSON.parse(localStorage.getItem('ao_cfg')||'{}').vaultLoc||'';
+  const s=window.VAULTS?[...new Set(VAULTS.map(locName))].sort():[];
+  $('vaultLoc').innerHTML='<option value="">усі банки</option>'+s.map(x=>`<option ${x===cur?'selected':''}>${x}</option>`).join('');
+}
+function loadVaults(){return new Promise(r=>{const s=document.createElement('script');s.src=DATA+'vaults.js?t='+Date.now();
+  s.onload=s.onerror=()=>{s.remove();vaultCities();r()};document.body.appendChild(s)})}
+$('vaultReload').onclick=async()=>{await loadVaults();say(window.VAULTS?`Склад оновлено (дані від ${window.VAULTS_T||'?'}). Натисни «Оцінити склад».`:'Даних складу ще немає: відкрий сундук банку в грі, коли Albion Helper запущений.',!window.VAULTS)};
+if(window.DONATE?.url){$('donate').href=DONATE.url;$('donate').textContent='❤ '+(DONATE.text||'Підтримати автора');$('donate').hidden=false}
+vaultCities();
+// inside the Albion Helper window: the app tells the page when a bank tab was saved
+const loadScript=name=>new Promise(r=>{const s=document.createElement('script');s.src=DATA+name+'.js?t='+Date.now();s.onload=s.onerror=()=>{s.remove();r()};document.body.appendChild(s)});
+const LIVE_MSG={destiny:'Мастерки прочитано з гри.',live:'Ціни з ринку в грі оновлено.',orders:'Твої ордери оновлено.',journal:'Журнал угод оновлено.'};
+window.chrome?.webview?.addEventListener('message',async e=>{
+  if(e.data==='vaults'){
+    await loadVaults();
+    if(tab==='vault'&&!$('go').disabled) $('go').click(); else say(`Склад оновлено (${window.VAULTS_T||''}). Вкладка «Мій склад» покаже нові дані.`);
+    return;
+  }
+  if(typeof e.data==='string'&&e.data.startsWith('settings:')){ try{showAppSettings(JSON.parse(e.data.slice(9)))}catch{} return }
+  if(e.data==='opensettings'){ showTab('settings'); return }
+  if(typeof e.data==='string'&&e.data.startsWith('update:')){ try{onUpdate(JSON.parse(e.data.slice(7)))}catch{} return }
+  if(typeof e.data==='string'&&e.data.startsWith('updstate:')){ $('updBar').hidden=false; $('updText').textContent=e.data.slice(9); if(/Не вдалося/.test(e.data)) $('updGo').disabled=false; return }
+  if(!LIVE_MSG[e.data]) return;
+  await loadScript(e.data);
+  if(e.data==='live') checkWatch(true);
+  if(e.data==='destiny'){for(const k in DCACHE) delete DCACHE[k]; if(tab==='craft'&&!$('go').disabled){$('go').click();return}}
+  if((e.data==='orders'&&tab==='orders')||(e.data==='journal'&&tab==='journal')){ if(!$('go').disabled) $('go').click() }
+  else say(LIVE_MSG[e.data]);
+});
+
+// ---------- tab: watchlist — price alerts (stored only in this profile) ----------
+let WATCH=JSON.parse(localStorage.getItem('ao_watch')||'[]'), sortW={k:'name',d:1}, watchCache=null, watchBusy=false;
+const saveWatch=()=>localStorage.setItem('ao_watch',JSON.stringify(WATCH));
+$('wCity').innerHTML+=MARKETS.map(x=>`<option>${x}</option>`).join('');
+$('wQ').innerHTML+=Object.entries(QUAL).map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
+$('wName').oninput=async()=>{
+  const t=$('wName').value.trim().toLowerCase(); if(t.length<2) return;
+  const names=await items();
+  $('wList').innerHTML=Object.entries(names).filter(([id,n])=>n.toLowerCase().includes(t)||id.toLowerCase().includes(t)).slice(0,40)
+    .map(([id,n])=>`<option value="${n.replace(/"/g,'&quot;')} (${id})">`).join('');
+};
+$('wAdd').onclick=async()=>{
+  const names=await items(), v=$('wName').value.trim(), price=+$('wPrice').value;
+  const id=(/\(([^()]+)\)\s*$/.exec(v)||[])[1]||(names[v]?v:Object.keys(names).find(k=>names[k].toLowerCase()===v.toLowerCase()));
+  if(!id||!names[id]) return say('Не знайшов такий предмет — обери зі списку підказок',1);
+  if(!(price>0)) return say('Вкажи ціну',1);
+  WATCH.push({id,name:names[id],kind:$('wKind').value,price,city:$('wCity').value,q:+$('wQ').value,hit:null,now:null});
+  saveWatch(); $('wName').value=''; $('wPrice').value=''; renderW(); say(`Стежу за «${names[id]}».`); checkWatch(true);
+};
+async function watchRows(ids,force){
+  // public prices at most every 4 minutes; in-game prices (LIVE) are applied on every check
+  if(force||!watchCache||Date.now()-watchCache.t>4*60e3||ids.some(id=>!watchCache.ids.has(id))){
+    const base=API+'/prices/', suffix='.json?locations='+MARKETS.map(encodeURIComponent).join(','), rows=[];
+    for(const part of batches(ids,base,suffix)) rows.push(...await get(base+part.map(encodeURIComponent).join(',')+suffix));
+    watchCache={t:Date.now(),ids:new Set(ids),rows};
+  }
+  return applyLive(watchCache.rows.map(r=>({...r})),ids,null);
+}
+async function checkWatch(silent,force){
+  if(!WATCH.length||watchBusy) return 0;
+  watchBusy=true;
+  try{
+    const rows=await watchRows([...new Set(WATCH.map(w=>w.id))],force), maxAge=Math.max(24,cfg().maxAge), hits=[];
+    for(const w of WATCH){
+      const buy=w.kind==='buy';
+      const c=rows.filter(r=>r.item_id===w.id&&(w.city?r.city===w.city:MARKETS.includes(r.city))&&(!w.q||r.quality===w.q))
+        .map(r=>({city:r.city,q:r.quality,live:r.live,price:buy?r.sell_price_min:r.buy_price_max,date:buy?r.sell_price_min_date:r.buy_price_max_date}))
+        .filter(x=>x.price>0&&ageH(x.date)<=maxAge).sort((a,b)=>buy?a.price-b.price:b.price-a.price)[0];
+      w.now=c?{price:c.price,city:c.city,q:c.q,age:ageH(c.date),live:!!c.live}:null;
+      const ok=c&&(buy?c.price<=w.price:c.price>=w.price);
+      if(!ok){w.hit=null;continue}
+      if(w.hit==null||(buy?c.price<w.hit:c.price>w.hit)){w.hit=c.price;hits.push(`${w.name}: ${buy?'продають':'купують'} по ${fmt(c.price)} у ${c.city}`)}
+    }
+    saveWatch(); if(tab==='watch') renderW();
+    if(hits.length){
+      const text=hits.join('\n');
+      window.chrome?.webview?.postMessage('alert:'+text);
+      say('🔔 '+hits.join(' · '));
+    }else if(!silent) say('Перевірено: поки нічого не спрацювало.');
+    return hits.length;
+  }catch(e){ if(!silent) throw e; return 0 }
+  finally{ watchBusy=false }
+}
+async function runWatch(){
+  if(!WATCH.length) {renderW(); return 'Список стеження порожній — додай предмет угорі.'}
+  const n=await checkWatch(true,true);
+  return n?`Спрацювало: ${n}.`:`Перевірено ${WATCH.length} предметів — поки нічого не спрацювало.`;
+}
+const COLS_W=[['name','Предмет','l'],['kind','Умова','l'],['price','Ціль'],['city','Де','l'],['now','Зараз найкраща'],['status','Статус','l'],['del','']];
+function renderW(){
+  const rows=WATCH.map((w,i)=>({...w,i,q:w.q||1,nowP:w.now?.price??null,status:w.hit!=null?2:w.now?1:0}));
+  $('rowsW').innerHTML=sorted(rows,sortW).map(d=>`<tr>
+    ${nameCell(d)}
+    <td class="l">${d.kind==='buy'?'купити, якщо ≤':'продати, якщо ≥'}</td><td><b>${fmt(d.price)}</b></td>
+    <td class="l">${d.city||'будь-де'}${d.q>1?`<br><span class="tag">${QUAL[d.q]}</span>`:''}</td>
+    <td>${d.now?`${fmt(d.now.price)}<br><span class="tag">${d.now.city} · ${d.now.live?'з гри':ageTxt(d.now.age)+' тому'}</span>`:'<span class="dim">немає свіжих цін</span>'}</td>
+    <td class="l ${d.status===2?'good':'dim'}">${d.status===2?'🔔 спрацювало':d.status===1?'чекаю':'—'}</td>
+    <td><button class="sec" data-del="${d.i}" title="Прибрати зі стеження">✕</button></td></tr>`).join('');
+  markSort('headW',sortW);
+}
+$('rowsW').onclick=e=>{const i=e.target.dataset?.del; if(i==null) return; WATCH.splice(+i,1); saveWatch(); renderW()};
+// ---------- tab: settings (page options in localStorage; app options live in the app's settings.json) ----------
+const HOST=window.chrome?.webview, toHost=m=>HOST?.postMessage(m);
+let watchTimer=0;
+function setWatchEvery(min){
+  localStorage.setItem('ao_watch_every',min); $('sWatchEvery').value=min;
+  clearInterval(watchTimer); watchTimer=setInterval(()=>checkWatch(true),min*60e3);
+}
+setWatchEvery(+localStorage.getItem('ao_watch_every')||5);
+setTimeout(()=>checkWatch(true),15e3);
+$('sWatchEvery').onchange=()=>{setWatchEvery(+$('sWatchEvery').value); say('Стеження перевірятиме ціни кожні '+$('sWatchEvery').value+' хв.')};
+function showAppSettings(s){
+  $('sAuto').checked=s.Autostart; $('sClient').checked=s.StartDataClient; $('sSound').checked=s.AlertSound;
+  $('firstRun').hidden=!!s.Asked;
+  $('sUpd').checked=s.CheckUpdates; $('sVersion').textContent='версія '+s.Version;
+  $('sClient').disabled=!s.DataClientInstalled; $('sClient').parentElement.classList.toggle('off',!s.DataClientInstalled);
+  $('sClientNote').textContent=s.DataClientInstalled
+    ?'Він ділиться цінами з ринку з усіма гравцями — завдяки цьому публічні ціни свіжіші, зокрема для тебе.'
+    :'Albion Data Client не встановлено — програма працює й без нього (ціни беруться з публічних даних і з ринку в грі).';
+}
+const sendAppSettings=()=>toHost('settings:'+JSON.stringify({Autostart:$('sAuto').checked,StartDataClient:$('sClient').checked,AlertSound:$('sSound').checked,CheckUpdates:$('sUpd').checked,Asked:true}));
+let updInfo=null;
+function onUpdate(u){
+  if(u.none){ say('У тебе найновіша версія ('+u.version+').'); return }
+  updInfo=u; $('updTitle').textContent='Є нова версія '+u.version; $('updText').textContent='Твої дані, налаштування й стеження залишаться.';
+  $('updGo').disabled=false; $('updBar').hidden=false;
+}
+$('updGo').onclick=()=>{ $('updGo').disabled=true; toHost('doupdate') };
+$('updNotes').onclick=()=>{ if(updInfo?.notes) alert('Що нового у '+updInfo.version+':\n\n'+updInfo.notes); else toHost('openreleases') };
+$('updLater').onclick=()=>{ $('updBar').hidden=true };
+$('sUpd').onchange=()=>{ sendAppSettings(); say('Збережено.') };
+$('sUpdCheck').onclick=()=>{ if(HOST){ toHost('checkupdate'); say('Перевіряю…') } else say('Оновлення працюють тільки у вікні Albion Helper.',1) };
+$('sUpdPage').onclick=()=>{ if(HOST) toHost('openreleases'); else window.open('https://github.com/epikSTAR-1/albion-helper/releases') };
+$('frYes').onclick=()=>{$('sAuto').checked=true; sendAppSettings(); say('Готово: Albion Helper запускатиметься разом з Windows, тихо в треї.')};
+$('frNo').onclick=()=>{$('sAuto').checked=false; sendAppSettings(); say('Добре, без автозапуску. Увімкнути можна в «Налаштуваннях».')};
+for(const id of ['sAuto','sClient','sSound']) $(id).onchange=()=>{sendAppSettings(); say('Збережено.')};
+$('sTest').onclick=()=>{ if(HOST) toHost('testsound'); else say('Звук працює тільки у вікні Albion Helper.',1) };
+$('sFolder').onclick=()=>{ if(HOST) toHost('openfolder'); else say('Папка доступна тільки у вікні Albion Helper.',1) };
+$('sCache').onclick=()=>{CACHE.clear(); watchCache=null; say('Кеш цін очищено — наступний пошук візьме свіжі дані.')};
+$('sReset').onclick=()=>{ if(!confirm('Повернути фільтри всіх вкладок до стандартних? Пресети, стеження й мастерки залишаться.')) return;
+  localStorage.removeItem('ao_cfg'); location.reload() };
+if(HOST) toHost('getsettings');
+else { $('sBrowser').hidden=false; for(const id of ['sAuto','sClient','sSound','sUpd']){ $(id).disabled=true; $(id).parentElement.classList.add('off') } $('sTest').hidden=$('sFolder').hidden=true }
+
+let resV=[],sortV={k:'total',d:-1};
+async function runVault(c){
+  await loadVaults();
+  if(!window.VAULTS||!VAULTS.length) throw Error('Немає даних складу. Відкрий сундук банку в грі, коли Albion Helper запущений.');
+  const names=await items();
+  const agg={}; let unknown=0;
+  for(const v of VAULTS){
+    const loc=locName(v); if(c.vaultLoc&&loc!==c.vaultLoc) continue;
+    for(const ct of v.VaultContainer||[]) for(const it of ct.Items||[]){
+      if(!it.I||!it.Q) continue;
+      const id=IDX[it.I]; if(!id){unknown++;continue}
+      const q=it.L||1; (agg[loc+'|'+id+'|'+q]??={id,loc,q,qty:0}).qty+=it.Q;
+    }
+  }
+  const rows=Object.values(agg); if(!rows.length) throw Error('На вибраному складі нічого не знайдено');
+  const ids=[...new Set(rows.map(r=>r.id))], locs=MARKETS.map(encodeURIComponent).join(',');
+  const P={};
+  for(const p of await fetchAll('prices',ids,'.json?locations='+locs,`Ціни ${ids.length} твоїх речей`,0,2)) ((P[p.item_id]??={})[p.quality]??={})[p.city]=p;
+  const hist=digestHistory(await fetchAll('history',ids,'.json?locations='+locs+'&time-scale=24','Обсяги продажів',1,2),14);
+  const tax=c.prem?0.04:0.08, fresh=d=>ageH(d)<=Math.max(c.maxAge,24);
+  const sale=(id,city,q=1)=>{
+    const r=P[id]?.[q]?.[city], H=hist[id]?.[q]?.[city], o={vol:H?.day};
+    if(!r) return o;
+    if(r.buy_price_max&&fresh(r.buy_price_max_date)) o.fs=r.buy_price_max*(1-tax);
+    if(r.sell_price_min&&fresh(r.sell_price_min_date)){let p=r.sell_price_min-1;if(H?.avg&&p>H.avg*1.05)p=H.avg*1.05;o.so=p*(1-tax-SETUP)}
+    else if(H?.avg) o.so=H.avg*(1-tax-SETUP);
+    o.best=Math.max(o.fs??0,o.so??0)||null; return o;
+  };
+  const res=[];
+  for(const r of rows){
+    const here=MARKETS.includes(r.loc)?sale(r.id,r.loc,r.q):{};
+    let bc=null,bs={};
+    for(const x of CITIES){const s=sale(r.id,x,r.q); if(s.best&&(!bs.best||s.best>bs.best)){bs=s;bc=x}}
+    if(!here.best&&!bs.best) continue;
+    const hereBest=here.best||0;
+    Object.assign(r,{name:names[r.id]||r.id,tier:tierOf(r.id),hereFs:here.fs,hereSo:here.so,hereVol:here.vol,bestCity:bc,bestUnit:bs.best,bestVol:bs.vol,w:weightOf(r.id)});
+    r.kg=r.w==null?null:r.w*r.qty;
+    r.gain=bc&&bc!==r.loc&&bs.best>hereBest?(bs.best-hereBest)*r.qty:0;
+    r.total=Math.max(hereBest,bs.best||0)*r.qty;
+    r.tip=!bc||bc===r.loc||r.gain<hereBest*r.qty*0.1?(here.fs&&here.fs>=(here.so||0)*0.9?'продати тут одразу':'виставити тут'):'вези в '+bc;
+    if(r.total>=c.minVal) res.push(r);
+  }
+  resV=res; renderV();
+  const sum=res.reduce((s,r)=>s+r.total,0);
+  return `Склад: ${res.length} позицій на ≈ ${fmt(sum)} срібла (після податку)${unknown?`, ${unknown} невідомих предметів`:''}. Дані складу від ${window.VAULTS_T||'?'}.`;
+}
+const COLS_V=[['name','Предмет','l'],['tier','Тір'],['loc','Де лежить','l'],['qty','Кількість'],['hereFs','Тут продати одразу'],['hereSo','Тут ордер на продажу'],
+  ['bestCity','Найкраще місто','l'],['gain','Вигода від перевезення'],['kg','Вага'],['total','Разом'],['tip','Порада','l']];
+const unit=(v,vol)=>v==null?'<td class="dim">—</td>':`<td>${fmt(v)}/шт${vol!=null?`<br><span class="tag">${vol<10?vol.toFixed(1):fmt(vol)} прод./день</span>`:''}</td>`;
+function renderV(){
+  $('rowsV').innerHTML=sorted(resV,sortV).map(d=>`<tr>
+    ${nameCell(d)}
+    <td>${d.tier}${d.q>1?`<br><span class="tag">${QUAL[d.q]}</span>`:''}</td><td class="l">${d.loc}</td><td>${fmt(d.qty)}</td>
+    ${unit(d.hereFs,null)}${unit(d.hereSo,d.hereVol)}
+    <td class="l">${d.bestCity||'—'}${d.bestUnit?`<br><span class="tag">${fmt(d.bestUnit)}/шт</span>`:''}</td>
+    <td class="${d.gain>0?'good':'dim'}">${d.gain>0?'+'+fmt(d.gain):'—'}</td>
+    <td class="dim">${d.kg==null?'?':fmt(d.kg)+' кг'}</td>
+    <td class="good"><b>${fmt(d.total)}</b></td>
+    <td class="l ${d.tip.startsWith('вези')?'warn':''}">${d.tip}</td></tr>`).join('');
+  markSort('headV',sortV);
+}
+
+// ---------- tab 4: crafting profit ----------
+let resK=[],sortK={k:'exp',d:-1};
+const enchOf=id=>{const m=id.match(/@(\d)$/)||id.match(/_LEVEL(\d)/);return m?+m[1]:0};
+const resValue=id=>{const m=id.match(/^T(\d)_/);return m?2**(+m[1]+enchOf(id)):0}; // item value of a resource, used for station fee
+async function runCraft(c){
+  if(typeof RECIPES==='undefined') throw Error('Немає файлу recipes.js');
+  if(!c.craftCats.length||!c.craftTiers.length||!c.craftEnchs.length) throw Error('Оберіть категорію, тір і зачарування');
+  const names=await items();
+  const prods=Object.keys(RECIPES).filter(id=>{
+    if(!names[id]||SKIP.test(id)||/_BP$/.test(id)||RECIPES[id][3]==='artefacts') return false; // artifact-foundry conversions are not regular crafts
+    const t=id.match(/^T(\d)_/); if(!t||!c.craftTiers.includes(t[1])||!c.craftEnchs.includes(String(enchOf(id)))) return false;
+    return c.craftCats.some(k=>CRAFT[k].f(id));
+  });
+  if(!prods.length) throw Error('Немає рецептів під ці фільтри');
+  const mats=[...new Set(prods.flatMap(id=>RECIPES[id][2].map(r=>r[0])))];
+  const all=[...new Set([...prods,...mats])];
+  const PQ={}; // id -> quality -> city -> row (all qualities: crafted gear can come out better than normal)
+  for(const p of await fetchAll('prices',all,'.json?locations='+cityList,`Ціни (${prods.length} рецептів, ${mats.length} матеріалів)`,0,2)) ((PQ[p.item_id]??={})[p.quality]??={})[p.city]=p;
+  const tax=c.prem?0.04:0.08, fresh=d=>ageH(d)<=c.maxAge;
+  const focusOn=FOCUS_RRR[c.rrr]!=null;
+  const matCache={};
+  const matPrice=id=>matCache[id]??=(()=>{let b=null;for(const x of CITIES){const r=PQ[id]?.[1]?.[x];if(r?.sell_price_min&&fresh(r.sell_price_min_date)&&(!b||r.sell_price_min<b.p))b={p:r.sell_price_min,city:x}}return b})();
+  const costOf=(id,rrrPct)=>{
+    const rrr=rrrPct/100, [amt,silver,res]=RECIPES[id]; let cost=silver, val=0; const parts=[];
+    for(const [rid,n,ret] of res){const m=matPrice(rid); if(!m) return null;
+      cost+=n*m.p*(ret?1-rrr:1); if(ret) val+=n*resValue(rid);
+      parts.push(`${n}× ${names[rid]||rid} — ${m.city}, по ${fmt(m.p)}${ret?'':' (не повертається)'}`)}
+    const fee=val*0.1125*c.fee/100;
+    return {unitCost:(cost+fee)/amt,fee:fee/amt,amt,tip:parts.join('\n')+`\nподаток станції ≈ ${fmt(fee)} за крафт`,matCities:[...new Set(res.map(r=>matPrice(r[0]).city))]};
+  };
+  // net silver for one item of quality q in a city: sell at once (buy order) or list (capped by weekly average for normal quality)
+  const netOf=(id,q,x,H)=>{const r=PQ[id]?.[q]?.[x]; if(!r) return null; const o={};
+    if(r.buy_price_max&&fresh(r.buy_price_max_date)) o.fs=r.buy_price_max*(1-tax);
+    if(r.sell_price_min&&fresh(r.sell_price_min_date)){let p=r.sell_price_min-1;const avg=q==1?H?.[x]?.avg:null;if(avg&&p>avg*1.05){p=avg*1.05;o.capped=1}o.so=p*(1-tax-SETUP)}
+    o.best=Math.max(o.fs??-Infinity,o.so??-Infinity); return isFinite(o.best)?o:null};
+  const evalCity=(id,x,H,dist)=>{
+    const n1=netOf(id,1,x,H); if(!n1) return null;
+    // expected value over the quality mix; a missing quality price falls back to the best lower one (never inflates)
+    let E=0, prev=n1.best, hi=0;
+    for(let q=1;q<=dist.length;q++){const n=q==1?n1:netOf(id,q,x,null); let v=n?Math.max(n.best,prev):prev; if(q>1&&n1.best) v=Math.min(v,n1.best*(1+0.6*(q-1))); E+=dist[q-1]*v; prev=v; if(q>1) hi+=dist[q-1]}
+    return {city:x,fs:n1.fs,so:n1.so,capped:n1.capped,best:E,hiShare:hi};
+  };
+  const evalItem=(id,H)=>{
+    const sp=specOf(id), max=RECIPES[id][6]||1;
+    const k=costOf(id,+c.rrr||15.2); if(!k||k.unitCost<=0) return null;
+    const dist=qualDist(max,sp.q+(focusOn?50:0));
+    const s=CITIES.map(x=>evalCity(id,x,H,dist)).filter(Boolean).sort((a,b)=>b.best-a.best)[0]; if(!s) return null;
+    const d={id,...k,...s,dist,spec:sp,profit:s.best-k.unitCost};
+    d.roi=d.profit/k.unitCost*100; d.how=s.fs!=null&&s.fs>=(s.so??-Infinity)?'fs':'so';
+    if(focusOn){
+      d.focus=RECIPES[id][4]*0.5**(sp.fce/1e4)/k.amt;
+      const k0=costOf(id,FOCUS_RRR[c.rrr]), s0=evalCity(id,s.city,H,qualDist(max,sp.q));
+      d.spf=d.focus>0&&k0&&s0?((d.profit)-(s0.best-k0.unitCost))/d.focus:null;
+    }
+    return d;
+  };
+  const cand=[];
+  for(const id of prods){const d=evalItem(id); if(d&&d.profit>0&&d.roi>=c.craftRoi) cand.push({id,score:d.profit*Math.min(c.lim/d.unitCost,50)})}
+  const top=cand.sort((a,b)=>b.score-a.score).slice(0,200).map(x=>x.id);
+  const hist=digestHistory(await fetchAll('history',top,'.json?locations='+cityList+'&qualities=1&time-scale=24','Обсяги продажів',1,2));
+  const res=[];
+  for(const id of top){
+    const H=hist[id]?.[1], d=evalItem(id,H); if(!d||d.profit<=0||d.roi<c.craftRoi) continue;
+    d.vol=H?.[d.city]?.day; if(d.vol==null) continue;
+    d.qty=Math.min(Math.floor(c.lim/d.unitCost),Math.max(1,Math.floor(d.vol*0.25))); if(d.qty<1) continue;
+    d.exp=d.qty*d.profit; d.name=names[id]; d.tier=tierOf(id).replace(/\.0$/,'.'+enchOf(id)); d.tree=treeOf(id); res.push(d);
+  }
+  resK=res; renderK();
+  return `Готово: ${res.length} вигідних рецептів із ${prods.length}.`+(window.DESTINY?` Мастерки — з гри (${window.DESTINY_T||''}).`:Object.keys(SPECS.trees).length||Object.keys(SPECS.items).length?'':' Впиши свої мастерки в таблиці — якість і фокус порахуються точніше.');
+}
+
+// ----- crafting specs (Destiny Board): stored only in this profile -----
+// formulas: albionfreemarket.com articles (focus 0.5^(FCE/10000); quality rolls per 100 bonus, base table 68.9/25/5/1/0.1 %)
+const FOCUS_RRR={'43.5':15.2,'47.9':24.8}; // with focus -> same city without focus
+let SPECS=JSON.parse(localStorage.getItem('ao_specs')||'{"trees":{},"items":{}}');
+const specKey=id=>id.replace(/^T\d_/,'').replace(/@\d$/,'').replace(/_LEVEL\d$/,'');
+// refined resources share one shop subcategory; their Destiny Board trees are per resource
+const treeOf=id=>{const t=RECIPES[id]?.[5]; if(t==='refinedresources'){const m=id.match(/^T\d_([A-Z]+)/);return m?m[1].toLowerCase():t} return t};
+let KEY_TREE=null;
+// masteries read from the game at login (Albion Helper -> destiny.js): exact per-node bonuses from achievements.xml
+const DCACHE={}; let DRE=null;
+function destinyOf(id){
+  if(!window.DESTINY||typeof DESTINY_NODES==='undefined'||!DESTINY_NODES) return null;
+  if(DCACHE[id]) return DCACHE[id];
+  if(!DRE){DRE={};for(const [i,[,bs]] of Object.entries(DESTINY_NODES)) DRE[i]=bs.map(([k,b,mn,mx,re])=>[k,b,mn,mx,new RegExp(re)])}
+  const base=id.replace(/@\d$/,''), tier=+(id.match(/^T(\d)/)||[0,0])[1];
+  let fce=0,q=0,nodes=0;
+  for(const [i,L] of Object.entries(DESTINY)){const bs=DRE[i]; if(!bs||!L) continue; let hit=false;
+    for(const [k,b,mn,mx,re] of bs){ if(tier<mn||tier>mx||!re.test(base)) continue; hit=true; if(k==='f') fce+=L*b*100; else q+=L*b }
+    if(hit) nodes++}
+  return DCACHE[id]={fce,q,auto:true,nodes};
+}
+function specOf(id){
+  const g=destinyOf(id); if(g) return g;
+  if(!KEY_TREE){KEY_TREE={};for(const r in RECIPES) KEY_TREE[specKey(r)]=treeOf(r)}
+  const tree=treeOf(id), key=specKey(id), M=+SPECS.trees[tree]||0, S=+SPECS.items[key]||0;
+  let O=0; for(const [k,v] of Object.entries(SPECS.items)) if(k!==key&&KEY_TREE[k]===tree) O+=+v||0;
+  return {M,S,O,fce:30*(M+S+O)+250*S,q:0.75*(M+S+O)+6*S};
+}
+const QBASE=[0.689,0.25,0.05,0.01,0.001];
+function qualDist(max,bonus){
+  if(max<=1) return [1];
+  const base=QBASE.slice(0,max); base[max-1]+=1-base.reduce((a,b)=>a+b,0);
+  const n=1+Math.floor(bonus/100), f=(bonus%100)/100, out=[]; let cum=0, prevF=0;
+  for(let k=0;k<max;k++){cum+=base[k]; const F=(1-f)*cum**n+f*cum**(n+1); out.push(F-prevF); prevF=F}
+  return out;
+}
+const QSHORT=['З','Х','В','Від','Ш'];
+const TREE_UA={sword:'Мечі',axe:'Сокири',mace:'Булави',hammer:'Молоти',knuckles:'Рукавиці',crossbow:'Арбалети',shield:'Щити',bow:'Луки',spear:'Списи',nature_staff:'Посохи природи',dagger:'Кинджали',quarterstaff:'Бойові посохи',torch:'Факели',fire_staff:'Вогняні посохи',holy_staff:'Святі посохи',arcane_staff:'Таємні посохи',frost_staff:'Морозні посохи',cursed_staff:'Прокляті посохи',book:'Книги',orb:'Сфери',totem:'Тотеми',shapeshifter_staff:'Посохи перевертня',
+  plate_helmet:'Латні шоломи',plate_armor:'Латна броня',plate_shoes:'Латні чоботи',leather_helmet:'Шкіряні капюшони',leather_armor:'Шкіряні куртки',leather_shoes:'Шкіряні чоботи',cloth_helmet:'Тканинні капюшони',cloth_armor:'Мантії',cloth_shoes:'Сандалі',bags:'Сумки',cape:'Плащі',
+  planks:'Дошки',metalbar:'Злитки',cloth:'Тканина',leather:'Шкіра',stoneblock:'Блоки',potion:'Зілля',potions:'Зілля',meal:'Їжа',meals:'Їжа',cooked:'Їжа',
+  gloves:'Рукавиці',helmet:'Шоломи',armor:'Броня',shoes:'Взуття',cape:'Плащі',capes:'Плащі',bag:'Сумки'};
+const treeName=t=>TREE_UA[t]||(t||'?').replace(/_/g,' ');
+const COLS_K=[['name','Предмет','l'],['tier','Тір'],['spec','Мастерки (гілка · спец)','l'],['quality','Якість на виході','l'],['unitCost','Собівартість/шт'],['matCities','Матеріали купувати в','l'],['city','Продати в','l'],
+  ['fs','Продати одразу'],['so','Ордер на продажу'],['best','Очікувано за 1 шт'],['roi','ROI %'],['focus','Фокус/шт'],['spf','Срібла за 1 фокус'],['vol','Продажів/день'],['qty','Крафтити шт'],['exp','Прибуток']];
+function renderK(){
+  const cell=(v,used,note)=>v==null?'<td class="dim">—</td>':`<td class="${used?'used':''}">${fmt(v)}${note?`<br><span class="tag">${note}</span>`:''}</td>`;
+  $('rowsK').innerHTML=sorted(resK,sortK).map(d=>`<tr>
+    ${nameCell(d,d.amt>1?` · партія ${d.amt} шт`:'')}
+    <td>${d.tier}</td>
+    <td class="l"><span class="tag">${treeName(d.tree)}</span><br>${d.spec.auto?`<span class="good" title="Прочитано з гри при вході (${window.DESTINY_T||''}): ефективність фокусу ${fmt(d.spec.fce)}, очки якості ${fmt(d.spec.q)}">з гри · якість ${fmt(d.spec.q)}</span>`:`
+      <input type="number" class="spec" data-tree="${d.tree}" value="${d.spec.M||''}" placeholder="0" min="0" max="100" title="Майстерність гілки «${treeName(d.tree)}» (0–100)" style="width:52px">
+      <input type="number" class="spec" data-item="${specKey(d.id)}" value="${d.spec.S||''}" placeholder="0" min="0" max="120" title="Спеціалізація саме цього предмета (0–120)" style="width:52px">`}</td>
+    <td class="l" title="${d.dist.map((p,i)=>QUAL[i+1]+': '+(p*100).toFixed(2)+' %').join('\n')}" style="cursor:help">${d.dist.length>1?d.dist.map((p,i)=>p>=0.005?`${QSHORT[i]} ${Math.round(p*100)}%`:'').filter(Boolean).join(' · '):'<span class="dim">без якості</span>'}</td>
+    <td title="${d.tip.replace(/"/g,'&quot;')}" style="cursor:help">${fmt(d.unitCost)}<br><span class="tag">наведи — склад рецепту</span></td>
+    <td class="l">${d.matCities.join(', ')}</td><td class="l">${d.city}</td>
+    ${cell(d.fs,d.how==='fs')}${cell(d.so,d.how==='so',d.capped?'≈ середня':'')}
+    <td><b>${fmt(d.best)}</b>${d.hiShare>0.005?`<br><span class="tag">з урахуванням якості</span>`:''}</td>
+    <td class="${d.roi>150?'bad':d.roi>60?'warn':'good'}">${Math.round(d.roi)}</td>
+    <td class="dim">${d.focus==null?'—':fmt(d.focus)}</td>
+    <td class="${d.spf>0?'good':'dim'}">${d.spf==null?'—':d.spf.toFixed(1)}</td>
+    <td class="${d.vol<3?'warn':''}">${d.vol<10?d.vol.toFixed(1):fmt(d.vol)}</td>
+    <td>${fmt(d.qty)}</td><td class="good"><b>${fmt(d.exp)}</b></td></tr>`).join('');
+  markSort('headK',sortK);
+}
+$('rowsK').addEventListener('change',e=>{
+  const i=e.target; if(!i.classList?.contains('spec')) return;
+  const v=Math.max(0,Math.min(i.dataset.tree?100:120,+i.value||0));
+  if(i.dataset.tree){if(v)SPECS.trees[i.dataset.tree]=v;else delete SPECS.trees[i.dataset.tree]}
+  else{if(v)SPECS.items[i.dataset.item]=v;else delete SPECS.items[i.dataset.item]}
+  localStorage.setItem('ao_specs',JSON.stringify(SPECS));
+  if(!$('go').disabled) $('go').click(); // recount from cached prices — instant
+});
+// ---------- tab 5: my open orders ----------
+let resO=[],sortO={k:'status',d:-1};
+async function runOrders(c){
+  await loadScript('orders');
+  const all=Object.entries(window.ORDERS||{}).flatMap(([city,list])=>list.map(o=>({...o,city})));
+  if(!all.length) throw Error('Ордерів ще немає: відкрий у грі на ринку вкладку зі своїми ордерами.');
+  const names=await items(), ids=[...new Set(all.map(o=>o.Item))];
+  const P={};
+  for(const p of await fetchAll('prices',ids,'.json?locations='+MARKETS.map(encodeURIComponent).join(','),'Ціни конкурентів',0,1)) ((P[p.item_id]??={})[p.quality]??={})[p.city]=p;
+  resO=all.map(o=>{
+    const r=P[o.Item]?.[o.Q]?.[o.city]||{}, d={...o,id:o.Item,name:names[o.Item]||o.Item,tier:tierOf(o.Item),q:o.Q};
+    d.best=o.Buy?r.buy_price_max:r.sell_price_min; d.bestAge=ageH(o.Buy?r.buy_price_max_date:r.sell_price_min_date); d.live=r.live;
+    if(!d.best){d.status=0;d.tip='немає даних — відкрий цей товар на ринку'}
+    else if(o.Buy?d.best>o.Price:d.best<o.Price){d.status=2;d.tip=`перебили — постав ${fmt(o.Buy?d.best+1:d.best-1)}`}
+    else {d.status=1;d.tip=o.Buy?'твоя ціна найвища':'ти найдешевший'}
+    d.total=o.Price*o.Amount; d.left=(Date.parse(o.Expires)-Date.now())/36e5;
+    return d;
+  });
+  renderO();
+  const beaten=resO.filter(d=>d.status===2).length;
+  return `Ордерів: ${resO.length}, перебили: ${beaten}.`;
+}
+const COLS_O=[['name','Предмет','l'],['tier','Тір'],['city','Місто','l'],['Buy','Тип','l'],['Price','Моя ціна'],['Amount','К-сть'],['total','Сума'],['best','Найкраща в місті'],['status','Статус','l'],['left','Діє ще']];
+function renderO(){
+  $('rowsO').innerHTML=sorted(resO,sortO).map(d=>`<tr>
+    ${nameCell(d)}
+    <td>${d.tier}${d.q>1?`<br><span class="tag">${QUAL[d.q]}</span>`:''}</td><td class="l">${d.city}</td>
+    <td class="l">${d.Buy?'купівля':'продаж'}</td><td><b>${fmt(d.Price)}</b></td><td>${fmt(d.Amount)}</td><td class="dim">${fmt(d.total)}</td>
+    <td>${fmt(d.best)}${d.best?`<br><span class="tag">${d.live?'з гри, ':''}${ageTxt(d.bestAge)} тому</span>`:''}</td>
+    <td class="l ${d.status===2?'bad':d.status===1?'good':'dim'}">${d.tip}</td>
+    <td class="dim">${isFinite(d.left)?(d.left>48?Math.round(d.left/24)+' дн':Math.max(0,Math.round(d.left))+' год'):'—'}</td></tr>`).join('');
+  markSort('headO',sortO);
+}
+
+// ---------- tab 6: trade journal ----------
+let resJ=[],sortJ={k:'time',d:-1};
+async function runJournal(c){
+  await loadScript('journal');
+  const list=window.JOURNAL||[];
+  if(!list.length) throw Error('Журнал порожній: відкрий у грі листи про продажі й покупки.');
+  const names=await items(), tax=c.prem?0.04:0.08;
+  const per={};
+  for(const t of list){ const a=(per[t.Item]??={bq:0,bs:0}); if(t.Kind==='bought'){a.bq+=t.Amount;a.bs+=t.Total} }
+  resJ=list.map(t=>{
+    const net=t.Kind==='sold'?t.Total*(1-tax):-t.Total, a=per[t.Item];
+    const profit=t.Kind==='sold'&&a.bq?net-a.bs/a.bq*t.Amount:null;
+    return {...t,id:t.Item,name:names[t.Item]||t.Item,tier:tierOf(t.Item),time:Date.parse(t.Time),unit:t.Total/t.Amount,net,profit};
+  });
+  renderJ();
+  const since=ms=>resJ.filter(t=>t.time>=Date.now()-ms);
+  const card=(title,rows)=>{const s=rows.filter(t=>t.Kind==='sold').reduce((x,t)=>x+t.net,0),b=rows.filter(t=>t.Kind==='bought').reduce((x,t)=>x-t.net,0),p=rows.reduce((x,t)=>x+(t.profit||0),0);
+    return `<div class="card" style="flex:1;display:block"><div class="tag">${title}</div><div>Продано: <b class="good">${fmt(s)}</b> · Куплено: <b>${fmt(b)}</b></div><div>Прибуток з перепродажу: <b class="${p>=0?'good':'bad'}">${fmt(p)}</b></div></div>`};
+  $('jSummary').innerHTML=card('Сьогодні',since(864e5))+card('7 днів',since(7*864e5))+card('Увесь журнал',resJ);
+  return `Угод у журналі: ${resJ.length}.`;
+}
+const COLS_J=[['time','Коли','l'],['name','Предмет','l'],['Kind','Що','l'],['City','Місто','l'],['Amount','К-сть'],['unit','Ціна/шт'],['net','Гроші'],['profit','Прибуток по речі']];
+function renderJ(){
+  $('rowsJ').innerHTML=sorted(resJ,sortJ).map(d=>`<tr>
+    <td class="l dim">${new Date(d.time).toLocaleString('uk-UA',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td>
+    ${nameCell(d)}
+    <td class="l">${d.Kind==='sold'?'продано':'куплено'}</td><td class="l">${d.City}</td><td>${fmt(d.Amount)}</td><td>${fmt(d.unit)}</td>
+    <td class="${d.net>=0?'good':''}">${d.net>=0?'+':''}${fmt(d.net)}</td>
+    <td class="${d.profit==null?'dim':d.profit>=0?'good':'bad'}">${d.profit==null?'—':(d.profit>=0?'+':'')+fmt(d.profit)}</td></tr>`).join('');
+  markSort('headJ',sortJ);
+}
+
+head('headV',COLS_V,sortV,renderV); head('headK',COLS_K,sortK,renderK); head('headO',COLS_O,sortO,renderO); head('headP',COLS_P,sortP,renderP); head('headW',COLS_W,sortW,renderW); head('headB',COLS_B,sortB,renderB); renderW(); head('headJ',COLS_J,sortJ,renderJ);
+
+$('go').onclick=async()=>{
+  const c=cfg(); localStorage.setItem('ao_cfg',JSON.stringify(c));
+  $('go').disabled=true; prog(0,1);
+  try{ const msg=await ({trade:runTrade,plan:runPlan,bm:runBM,watch:runWatch,cheap:runCheap,vault:runVault,craft:runCraft,orders:runOrders,journal:runJournal})[tab](c); prog(1,1); say(msg+' Оновлено '+new Date().toLocaleTimeString('uk-UA')+'.') }
+  catch(e){ say('Помилка: '+e.message,1) }
+  $('go').disabled=false;
+};
+</script></body></html>

@@ -1,0 +1,14 @@
+# whitelist: only the source of the app goes to GitHub (no personal data, builds, installers)
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/market.html
+!/weights.js
+!/recipes.js
+!/destiny_nodes.js
+!/donate.js
+!/helper/
+/helper/bin/
+/helper/obj/
+/helper/*.user

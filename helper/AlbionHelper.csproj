@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Albion Helper — background tray utility that records the player's bank contents for the market tool.
+    Packet parsing comes from Statistics Analysis Tool (GPL-3.0, https://github.com/Triky313/AlbionOnline-StatisticsAnalysis),
+    so this program is GPL-3.0 as well. See LICENSE and NOTICE.md.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>AlbionHelper</AssemblyName>
+    <RootNamespace>AlbionHelper</RootNamespace>
+    <Version>1.1.0</Version>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <AllowedReferenceRelatedFileExtensions>none</AllowedReferenceRelatedFileExtensions>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <SatSrc>..\src\sat\AlbionOnline-StatisticsAnalysis-10.1.0\src</SatSrc>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Libpcap" Version="0.1.5" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4078.44" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(SatSrc)\StatisticsAnalysisTool.Network\StatisticsAnalysisTool.Network.csproj" />
+    <!-- event code numbers change with game patches: taken straight from SAT, update SAT source to follow patches -->
+    <Compile Include="$(SatSrc)\StatisticsAnalysisTool\Network\EventCodes.cs" Link="Sat\EventCodes.cs" />
+    <Compile Include="$(SatSrc)\StatisticsAnalysisTool\Network\OperationCodes.cs" Link="Sat\OperationCodes.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="world.txt" LogicalName="world.txt" />
+  </ItemGroup>
+
+</Project>
