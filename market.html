@@ -90,6 +90,13 @@ th{top:0}
 .setbox p{margin:-4px 0 4px 24px;font-size:12px;line-height:1.45}
 .setbox .r{display:flex;gap:8px;flex-wrap:wrap}
 .setbox label.off{opacity:.45}
+#setPages{padding-top:12px}#setPages .on{border-color:var(--gold);color:var(--gold2)}
+#mastList{columns:270px;column-gap:10px;max-width:1500px}
+#mastList details{break-inside:avoid;margin-bottom:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+#mastList summary{cursor:pointer;font-weight:600}
+#mastList :is(summary,details>div){display:flex;justify-content:space-between;align-items:center;gap:8px}
+#mastList details>div{padding:4px 0;font-size:12.5px;color:var(--muted)}#mastList summary+div{margin-top:6px;border-top:1px solid var(--line)}
+#mastList input{width:64px;padding:3px 6px}
 .setbox input[type=password]{background:var(--panel2);color:inherit;border:1px solid #3a404b;border-radius:6px;padding:5px 8px;font:inherit;outline:none;min-width:0}
 #firstRun,.topbar{display:flex;align-items:center;gap:10px;margin:12px 18px 0;padding:10px 14px;background:var(--panel);border:1px solid var(--gold);border-radius:8px}
 #firstRun>div,.topbar>div{flex:1;display:flex;flex-direction:column;gap:2px}
@@ -326,6 +333,7 @@ td input[type=checkbox],.topbar input{accent-color:var(--gold);width:16px;height
 <script src="servers.js"></script>
 <script src="share.js"></script>
 <script src="phone.js"></script>
+<script src="masteries.js"></script>
 <script>
 // personal data (bank, live prices, orders, journal) lives in the player's own profile folder,
 // which the Albion Helper window serves as data.albion.helper; a plain browser reads files next to the page
@@ -400,7 +408,8 @@ for(const n of ['vaults','live','orders','journal','destiny']) document.write(`<
 </section>
 
 <section id="tab-settings" hidden>
-<div class="set">
+<div class="chips" id="setPages"><button class="sec on" data-page="main">Загальні</button><button class="sec" data-page="mast">Мастерки</button></div>
+<div class="set" id="setMain">
   <div class="setbox">
     <div class="t">Мова · Language</div>
     <label><select id="sLang"><option value="en">English</option><option value="es">Español</option><option value="pl">Polski</option><option value="pt">Português</option><option value="uk">Українська</option></select></label>
@@ -422,7 +431,7 @@ for(const n of ['vaults','live','orders','journal','destiny']) document.write(`<
     <div class="t">Сповіщення на телефон</div>
     <p class="dim" style="margin-left:0">Коли спрацює стеження, програма напише тобі в Telegram або Discord. Комп'ютер має бути ввімкнений, програма — запущена, хоча б у треї. Ключ зберігається зашифрованим тільки на цьому комп'ютері. Нікому його не показуй.</p>
     <div id="tgForm"><b>Telegram</b>
-      <ol class="steps"><li>Відкрий у Telegram бота @BotFather, напиши йому /newbot і вигадай назву.</li><li>Скопіюй ключ, який він дасть, і встав сюди.</li><li>Відкрий свого нового бота, напиши йому будь-що й натисни «Підключити».</li></ol>
+      <ol class="steps"><li>Відкрий у Telegram бота @BotFather, напиши йому /newbot і вигадай назву.</li><li>Потім дай боту ім'я латиницею без пробілів, з «bot» у кінці, наприклад my_albion_bot.</li><li>Скопіюй ключ, який він дасть, і встав сюди.</li><li>Відкрий свого нового бота, напиши йому будь-що й натисни «Підключити».</li></ol>
       <div class="r"><input type="password" id="tgKey" autocomplete="off" placeholder="ключ бота" style="flex:1"><button class="sec" id="tgGo">Підключити</button></div></div>
     <div id="tgOn" class="r" hidden><span class="good">✓ Telegram підключено</span><button class="sec" id="tgOff">Відключити</button></div>
     <div id="dcForm"><b>Discord</b>
@@ -446,6 +455,10 @@ for(const n of ['vaults','live','orders','journal','destiny']) document.write(`<
     <div class="r"><button class="sec" id="sFolder">Відкрити папку з моїми даними</button><button class="sec" id="sCache">Очистити кеш цін</button><button class="sec" id="sReset">Скинути фільтри</button></div>
   </div>
   <p class="dim" id="sBrowser" hidden>Запуск, звук і папка налаштовуються тільки у вікні Albion Helper — тут відкрита звичайна сторінка в браузері.</p>
+</div>
+<div id="setMast" hidden>
+  <p class="dim" id="mastNote"></p>
+  <div id="mastList"></div>
 </div>
 </section>
 
@@ -477,7 +490,7 @@ for(const n of ['vaults','live','orders','journal','destiny']) document.write(`<
 </section>
 
 <section id="tab-craft" hidden>
-<details class="help"><summary>Як це працює</summary>Що вигідно скрафтити. <b>Собівартість</b> — матеріали за найдешевшою свіжою ціною у 5 містах (нижче видно, де купувати; наведи мишку — що і почім) мінус повернення ресурсів (артефакти не повертаються) плюс податок станції. <b>Продаж</b> — продати одразу або ордер на продажу в найкращому місті (−податки). Прибуток на одну річ (для їжі й зілль — на одну штуку з партії). <b>Мастерки</b> — впиши прямо в таблиці: перше поле — майстерність гілки (0–100), друге — спеціалізація саме цього предмета (0–120); збережуться тільки в тебе, перерахунок миттєвий. Від них залежить <b>якість на виході</b> (З — звичайна, Х — хороша, В — видатна, Від — відмінна, Ш — шедевр; кожні 100 очок якості дають ще один кидок, з фокусом +50) і <b>очікувана ціна за 1 шт</b> — середня з урахуванням шансів на кращу якість. Якщо обрано повернення «з фокусом», видно <b>фокус на 1 шт</b> (менше з мастерками) і <b>срібла за 1 фокус</b> — скільки фокус додає прибутку; крафти з найбільшим числом — найкраще місце для фокусу. Матеріали в стаці купуються за кілька лотів, тож реальна ціна трохи вища. <b>Салат</b> діє 2 хвилини й додає очок якості: якщо він окупиться на цій партії, під якістю буде видно, який брати і скільки він додасть. <b>З банку</b> — матеріали, які вже лежать у тебе; собівартість усе одно рахується за ринковою ціною, бо їх можна було б продати.</details>
+<details class="help"><summary>Як це працює</summary>Що вигідно скрафтити. <b>Собівартість</b> — матеріали за найдешевшою свіжою ціною у 5 містах (нижче видно, де купувати; наведи мишку — що і почім) мінус повернення ресурсів (артефакти не повертаються) плюс податок станції. <b>Продаж</b> — продати одразу або ордер на продажу в найкращому місті (−податки). Прибуток на одну річ (для їжі й зілль — на одну штуку з партії). <b>Мастерки</b> — програма читає їх із гри сама; переглянути або вписати їх можна в налаштуваннях. Від них залежить <b>якість на виході</b> (З — звичайна, Х — хороша, В — видатна, Від — відмінна, Ш — шедевр; кожні 100 очок якості дають ще один кидок, з фокусом +50) і <b>очікувана ціна за 1 шт</b> — середня з урахуванням шансів на кращу якість. Якщо обрано повернення «з фокусом», видно <b>фокус на 1 шт</b> (менше з мастерками) і <b>срібла за 1 фокус</b> — скільки фокус додає прибутку; крафти з найбільшим числом — найкраще місце для фокусу. Матеріали в стаці купуються за кілька лотів, тож реальна ціна трохи вища. <b>Салат</b> діє 2 хвилини й додає очок якості: якщо він окупиться на цій партії, під якістю буде видно, який брати і скільки він додасть. <b>З банку</b> — матеріали, які вже лежать у тебе; собівартість усе одно рахується за ринковою ціною, бо їх можна було б продати.</details>
 <table><thead><tr id="headK"></tr></thead><tbody id="rowsK"></tbody></table>
 <div class="empty">Тут з'являться результати — налаштуй фільтри і натисни кнопку.</div>
 </section>
@@ -1072,7 +1085,7 @@ window.chrome?.webview?.addEventListener('message',async e=>{
   if(!LIVE_MSG[e.data]) return;
   await loadScript(e.data);
   if(e.data==='live') checkWatch(true);
-  if(e.data==='destiny'){for(const k in DCACHE) delete DCACHE[k]; if(tab==='craft'&&!$('go').disabled){$('go').click();return}}
+  if(e.data==='destiny'){forgetMasteries(); if(!$('setMast').hidden) renderMasteries(); if(tab==='craft'&&!$('go').disabled){$('go').click();return}}
   if(e.data==='journal'){resR=matchTrips(); renderR()}
   if((e.data==='orders'&&tab==='orders')||(e.data==='journal'&&tab==='journal')){ if(!$('go').disabled) $('go').click() }
   else say(LIVE_MSG[e.data]);
@@ -1357,43 +1370,18 @@ async function runCraft(c){
     if(d.qty<1) continue;
     d.exp=d.qty*d.profit;
     if(c.craftBank) d.miss=missingFor(d.need,d.qty,bank);
-    if(c.salad&&d.dist.length>1){d.salad=bestSalad(id,d.qty,matPrice,d.best,pts=>evalCity(id,d.city,H,qualDist(d.dist.length,d.spec.q+(focusOn?50:0)+pts)).best); if(d.salad?.gain>0) d.exp+=d.salad.gain; if(d.salad) d.salad.name=names[d.salad.id]+' '+tierOf(d.salad.id)} d.name=names[id]; d.tier=tierOf(id).replace(/\.0$/,'.'+enchOf(id)); d.tree=treeOf(id);
+    if(c.salad&&d.dist.length>1){d.salad=bestSalad(id,d.qty,matPrice,d.best,pts=>evalCity(id,d.city,H,qualDist(d.dist.length,d.spec.q+(focusOn?50:0)+pts)).best); if(d.salad?.gain>0) d.exp+=d.salad.gain; if(d.salad) d.salad.name=names[d.salad.id]+' '+tierOf(d.salad.id)} d.name=names[id]; d.tier=tierOf(id).replace(/\.0$/,'.'+enchOf(id));
     const now=d.how==='fs', avg=H?.[d.city]?.avg;
     res.push(rate(d,{ages:[d.costAge,now?d.fsAge:d.soAge],vol:d.vol,sell:avg?(now?d.fs/(1-tax):d.so/(1-tax-SETUP))/avg:null,buy:null,capped:!now&&d.capped,roi:d.roi,waits:!now}));
   }
   const {rows,hidden}=trusted(res,c.minTrust);
   resK=rows; renderK();
-  return `Готово: ${rows.length} вигідних рецептів із ${prods.length}.`+hiddenTxt(hidden)+(window.DESTINY?` Мастерки — з гри (${window.DESTINY_T||''}).`:Object.keys(SPECS.trees).length||Object.keys(SPECS.items).length?'':' Впиши свої мастерки в таблиці — якість і фокус порахуються точніше.');
+  return `Готово: ${rows.length} вигідних рецептів із ${prods.length}.`+hiddenTxt(hidden)+(window.DESTINY?` Мастерки — з гри (${window.DESTINY_T||''}).`:Object.keys(MANUAL).length?'':' Впиши свої мастерки в «Налаштуваннях» — якість і фокус порахуються точніше.');
 }
 
-// ----- crafting specs (Destiny Board): stored only in this profile -----
+// ----- crafting quality and focus (masteries: masteries.js) -----
 // formulas: albionfreemarket.com articles (focus 0.5^(FCE/10000); quality rolls per 100 bonus, base table 68.9/25/5/1/0.1 %)
 const FOCUS_RRR={'43.5':15.2,'47.9':24.8}; // with focus -> same city without focus
-let SPECS=JSON.parse(localStorage.getItem('ao_specs')||'{"trees":{},"items":{}}');
-const specKey=id=>id.replace(/^T\d_/,'').replace(/@\d$/,'').replace(/_LEVEL\d$/,'');
-// refined resources share one shop subcategory; their Destiny Board trees are per resource
-const treeOf=id=>{const t=RECIPES[id]?.[5]; if(t==='refinedresources'){const m=id.match(/^T\d_([A-Z]+)/);return m?m[1].toLowerCase():t} return t};
-let KEY_TREE=null;
-// masteries read from the game at login (Albion Helper -> destiny.js): exact per-node bonuses from achievements.xml
-const DCACHE={}; let DRE=null;
-function destinyOf(id){
-  if(!window.DESTINY||typeof DESTINY_NODES==='undefined'||!DESTINY_NODES) return null;
-  if(DCACHE[id]) return DCACHE[id];
-  if(!DRE){DRE={};for(const [i,[,bs]] of Object.entries(DESTINY_NODES)) DRE[i]=bs.map(([k,b,mn,mx,re])=>[k,b,mn,mx,new RegExp(re)])}
-  const base=id.replace(/@\d$/,''), tier=+(id.match(/^T(\d)/)||[0,0])[1];
-  let fce=0,q=0,nodes=0;
-  for(const [i,L] of Object.entries(DESTINY)){const bs=DRE[i]; if(!bs||!L) continue; let hit=false;
-    for(const [k,b,mn,mx,re] of bs){ if(tier<mn||tier>mx||!re.test(base)) continue; hit=true; if(k==='f') fce+=L*b*100; else q+=L*b }
-    if(hit) nodes++}
-  return DCACHE[id]={fce,q,auto:true,nodes};
-}
-function specOf(id){
-  const g=destinyOf(id); if(g) return g;
-  if(!KEY_TREE){KEY_TREE={};for(const r in RECIPES) KEY_TREE[specKey(r)]=treeOf(r)}
-  const tree=treeOf(id), key=specKey(id), M=+SPECS.trees[tree]||0, S=+SPECS.items[key]||0;
-  let O=0; for(const [k,v] of Object.entries(SPECS.items)) if(k!==key&&KEY_TREE[k]===tree) O+=+v||0;
-  return {M,S,O,fce:30*(M+S+O)+250*S,q:0.75*(M+S+O)+6*S};
-}
 const QBASE=[0.689,0.25,0.05,0.01,0.001];
 function qualDist(max,bonus){
   if(max<=1) return [1];
@@ -1403,21 +1391,12 @@ function qualDist(max,bonus){
   return out;
 }
 const QSHORT=['З','Х','В','Від','Ш'];
-const TREE_UA={sword:'Мечі',axe:'Сокири',mace:'Булави',hammer:'Молоти',knuckles:'Рукавиці',crossbow:'Арбалети',shield:'Щити',bow:'Луки',spear:'Списи',nature_staff:'Посохи природи',dagger:'Кинджали',quarterstaff:'Бойові посохи',torch:'Факели',fire_staff:'Вогняні посохи',holy_staff:'Святі посохи',arcane_staff:'Таємні посохи',frost_staff:'Морозні посохи',cursed_staff:'Прокляті посохи',book:'Книги',orb:'Сфери',totem:'Тотеми',shapeshifter_staff:'Посохи перевертня',
-  plate_helmet:'Латні шоломи',plate_armor:'Латна броня',plate_shoes:'Латні чоботи',leather_helmet:'Шкіряні капюшони',leather_armor:'Шкіряні куртки',leather_shoes:'Шкіряні чоботи',cloth_helmet:'Тканинні капюшони',cloth_armor:'Мантії',cloth_shoes:'Сандалі',bags:'Сумки',cape:'Плащі',
-  planks:'Дошки',metalbar:'Злитки',cloth:'Тканина',leather:'Шкіра',stoneblock:'Блоки',potion:'Зілля',potions:'Зілля',meal:'Їжа',meals:'Їжа',cooked:'Їжа',food:'Їжа',
-  gloves:'Рукавиці',helmet:'Шоломи',armor:'Броня',shoes:'Взуття',cape:'Плащі',capes:'Плащі',bag:'Сумки'};
-const treeName=t=>{t=/^accessoires_capes/.test(t)?'capes':t||'?';return TREE_UA[t]||TREE_UA[t.replace(/staff$/,'_staff')]||t.replace(/_/g,' ')};
 const COLS_K=[['name','Предмет','l'],['tier','Тір'],['exp','Прибуток'],['qty','Крафтити шт'],['unitCost','Собівартість/шт'],['city','Продати в','l'],['best','Отримаєш за шт'],['roi','ROI %'],
-  ['vol','Продажів/день'],['trust','Надійність'],['quality','Мастерки і якість','l'],['spf','Срібла за 1 фокус']];
+  ['vol','Продажів/день'],['trust','Надійність'],['quality','Якість','l'],['spf','Срібла за 1 фокус']];
 const saladTag=s=>!s?'':s.gain>0?`<br><span class="tag good" title="Салат діє 2 хвилини, одного вистачить приблизно на ${fmt(s.each)} шт. Дає ${s.points} очок якості. Купити: ${s.city}, по ${fmt(s.p)}. Його ціну вже віднято.">салат ${s.name} × ${s.n}: +${fmt(s.gain)}</span>`:'<br><span class="tag">салат не окупиться</span>';
 const bankTag=m=>`<br><span class="tag ${m.list.length?'warn':'good'}" title="${m.list.map(x=>`${fmt(x.lack)}× ${x.name} — ${x.city}, по ${fmt(x.p)}`).join('\n').replace(/"/g,'&quot;')}">${m.list.length?`докупити на ${fmt(m.cost)}`:'усе є в банку'}</span>`;
 function renderK(){
-  const mix=d=>d.dist.length>1?`<span title="${d.dist.map((p,i)=>QUAL[i+1]+': '+(p*100).toFixed(2)+' %').join('\n')}" style="cursor:help">${d.dist.map((p,i)=>p>=0.005?`${QSHORT[i]} ${Math.round(p*100)}%`:'').filter(Boolean).join(' · ')}</span>`:'';
-  // masteries read from the game need no fields; without quality and focus there is nothing to say about them
-  const spec=d=>d.spec.auto?(d.dist.length>1?`<span class="tag" title="Прочитано з гри при вході (${window.DESTINY_T||''}): ефективність фокусу ${fmt(d.spec.fce)}, очки якості ${fmt(d.spec.q)}">${treeName(d.tree)} · якість ${fmt(d.spec.q)}</span><br>`:''):`<span class="tag">${treeName(d.tree)}</span><br>
-      <input type="number" class="spec" data-tree="${d.tree}" value="${d.spec.M||''}" placeholder="0" min="0" max="100" title="Майстерність гілки «${treeName(d.tree)}» (0–100)" style="width:52px">
-      <input type="number" class="spec" data-item="${specKey(d.id)}" value="${d.spec.S||''}" placeholder="0" min="0" max="120" title="Спеціалізація саме цього предмета (0–120)" style="width:52px"><br>`;
+  const mix=d=>d.dist.length>1?`<span title="Твої мастерки додають очок якості: ${fmt(d.spec.q)}\n${d.dist.map((p,i)=>QUAL[i+1]+': '+(p*100).toFixed(2)+' %').join('\n')}" style="cursor:help">${d.dist.map((p,i)=>p>=0.005?`${QSHORT[i]} ${Math.round(p*100)}%`:'').filter(Boolean).join(' · ')}</span>`:'';
   $('rowsK').innerHTML=sorted(resK,sortK).map(d=>`<tr>
     ${nameCell(d,d.amt>1?` · партія ${d.amt} шт`:'')}
     <td>${d.tier}</td><td class="good"><b>${fmt(d.exp)}</b></td><td>${fmt(d.qty)}</td>
@@ -1426,19 +1405,11 @@ function renderK(){
     <td title="${d.fs==null?'':'Продати одразу: '+fmt(d.fs)}${d.so==null?'':'\nОрдер на продажу: '+fmt(d.so)}" style="cursor:help"><b>${fmt(d.best)}</b>${d.hiShare>0.005?`<br><span class="tag">з урахуванням якості</span>`:d.how==='so'&&d.capped?'<br><span class="tag">≈ середня</span>':''}</td>
     <td class="${d.roi>150?'bad':d.roi>60?'warn':'good'}">${Math.round(d.roi)}</td>
     <td class="${d.vol<3?'warn':''}">${d.vol<10?d.vol.toFixed(1):fmt(d.vol)}</td>${trustCell(d)}
-    <td class="l">${(spec(d)+mix(d)+saladTag(d.salad)).replace(/^<br>/,'')||'—'}</td>
+    <td class="l">${(mix(d)+saladTag(d.salad)).replace(/^<br>/,'')||'—'}</td>
     <td class="${d.spf>0?'good':'dim'}">${d.spf==null?'—':`${d.spf.toFixed(1)}<br><span class="tag">фокусу на шт: ${fmt(d.focus)}</span>`}</td></tr>`).join('');
   hideEmpty('headK','rowsK');
   markSort('headK',sortK);
 }
-$('rowsK').addEventListener('change',e=>{
-  const i=e.target; if(!i.classList?.contains('spec')) return;
-  const v=Math.max(0,Math.min(i.dataset.tree?100:120,+i.value||0));
-  if(i.dataset.tree){if(v)SPECS.trees[i.dataset.tree]=v;else delete SPECS.trees[i.dataset.tree]}
-  else{if(v)SPECS.items[i.dataset.item]=v;else delete SPECS.items[i.dataset.item]}
-  localStorage.setItem('ao_specs',JSON.stringify(SPECS));
-  if(!$('go').disabled) $('go').click(); // recount from cached prices — instant
-});
 // ---------- tab 5: my open orders ----------
 let resO=[],sortO={k:'status',d:-1};
 async function runOrders(c){
@@ -1510,7 +1481,7 @@ function renderJ(){
 }
 
 head('headV',COLS_V,sortV,renderV); head('headK',COLS_K,sortK,renderK); head('headO',COLS_O,sortO,renderO); head('headP',COLS_P,sortP,renderP); head('headW',COLS_W,sortW,renderW); head('headB',COLS_B,sortB,renderB); renderW(); head('headJ',COLS_J,sortJ,renderJ);
-initChart(); initTrips(); initCapital(); initIndustry(); initServers(); initShare(); initPhone(); if(tab==='capital') drawCapital();
+initChart(); initTrips(); initCapital(); initIndustry(); initServers(); initShare(); initPhone(); initMasteries(); if(tab==='capital') drawCapital();
 
 $('go').onclick=async()=>{
   const c=cfg(); localStorage.setItem('ao_cfg',JSON.stringify(c));
