@@ -8,7 +8,7 @@ namespace AlbionHelper;
 /// Reads Albion's UDP traffic (Photon, ports 5055/5056/5058) through Npcap and feeds it to the Photon parser.
 /// Read-only: nothing is sent to the game or modified. Simplified from SAT's LibpcapPacketProvider.
 /// </summary>
-public sealed class Capture(IPhotonReceiver receiver) : IDisposable
+public sealed class Capture(IPhotonReceiver receiver, string region) : IDisposable
 {
     private const string Filter = "(ip and ((udp and (port 5055 or port 5056 or port 5058)) or (ip[6:2] & 0x3fff != 0))) or (ip6 and udp and (port 5055 or port 5056 or port 5058))";
     private static readonly HashSet<ushort> PhotonPorts = [5055, 5056, 5058];
@@ -20,6 +20,10 @@ public sealed class Capture(IPhotonReceiver receiver) : IDisposable
     private Pcap? _active;
 
     public DateTime LastPacketUtc { get; private set; } = DateTime.MinValue;
+
+    /// <summary>The game is on another world than the one chosen in the app: its packets are skipped so markets don't mix.</summary>
+    public string? OtherServer { get; private set; }
+    public event Action<string>? OtherServerSeen;
 
     /// <summary>Opens every running network adapter; returns how many were opened.</summary>
     public int Start()
@@ -138,6 +142,21 @@ public sealed class Capture(IPhotonReceiver receiver) : IDisposable
         if (headerLength < 20 || totalLength < headerLength || ip.Length < totalLength || ip[9] != 17)
         {
             return;
+        }
+
+        var server = Regions.OfServer(ip[12..]) ?? Regions.OfServer(ip[16..]);
+        if (server is not null && server != region)
+        {
+            if (OtherServer != server)
+            {
+                OtherServer = server;
+                OtherServerSeen?.Invoke(server);
+            }
+            return;
+        }
+        if (server is not null)
+        {
+            OtherServer = null;
         }
 
         var flags = BinaryPrimitives.ReadUInt16BigEndian(ip[6..]);

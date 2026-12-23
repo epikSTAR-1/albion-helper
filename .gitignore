@@ -9,7 +9,11 @@
 !/destiny_nodes.js
 !/donate.js
 !/i18n.js
-!/lang_en.js
+!/lang_*.js
+!/trust.js
+!/chart.js
+!/trips.js
+!/capital.js
 !/docs/
 !/helper/
 /helper/bin/

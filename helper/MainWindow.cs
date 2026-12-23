@@ -27,7 +27,7 @@ public sealed class MainWindow : Form
 
     private async Task InitAsync()
     {
-        var dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AlbionHelper", "WebView");
+        var dataDir = Path.Combine(UserData.Home, "WebView");
         var env = await CoreWebView2Environment.CreateAsync(null, dataDir);
         await _web.EnsureCoreWebView2Async(env);
         var core = _web.CoreWebView2;

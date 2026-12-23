@@ -12,7 +12,7 @@ internal static class DebugLog
 {
     private const long MaxBytes = 2_000_000;
     private static readonly Lock Gate = new();
-    private static readonly string FilePath = Path.Combine(UserData.Folder, "debug.log");
+    private static readonly string FilePath = Path.Combine(UserData.Root, "debug.log");
 
     public static void Packet(string kind, int code, Dictionary<byte, object> p, string? note = null)
     {

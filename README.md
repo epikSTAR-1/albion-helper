@@ -1,6 +1,6 @@
 # Albion Helper
 
-Free, open-source market helper for **Albion Online** (Europe server, Windows).
+Free, open-source market helper for **Albion Online** (Europe, Americas and Asia servers, Windows).
 It compares market prices and shows what to haul, flip or craft, and how much you can expect to earn.
 
 **[⬇ Download the latest version](https://github.com/epikSTAR-1/albion-helper/releases/latest)** · [Video, 20 seconds](https://youtube.com/shorts/330K6yMPIeg) · [Українською ↓](#українською)
@@ -10,14 +10,19 @@ It compares market prices and shows what to haul, flip or craft, and how much yo
 ## What it does
 
 - **Transport / Trip:** what to buy in one city and sell in another. Takes your budget, bag, mount and pie into account.
+- **Round trip:** goods for the way there and for the way back, with silver per hour and a shopping checklist.
+- **My trips:** what the plan promised and what really came out.
+- **Reliability score:** every deal is marked 🟢🟡🔴 by price age, sales volume and distance from the usual price, with the reasons on hover.
+- **Price chart:** four weeks of real sale prices in every city.
 - **Black Market:** what to buy in the cities and sell in Caerleon, with a two-week price trend.
 - **Crafting:** what is profitable to craft, including quality, focus and your masteries.
 - **Cheap gear:** items listed far below their usual price.
 - **Watchlist:** a sound and a notification when a price reaches your target.
 - **My bank:** what in your bank is worth selling, and where.
 - **My orders / Trade journal:** whether you have been outbid, and how much you really earned.
+- **Capital:** silver in orders, bank value and cash, with a daily graph.
 
-The interface is in English and Ukrainian (⚙ Settings).
+The interface is in English, Spanish, Polish, Portuguese and Ukrainian (⚙ Settings).
 
 <details>
 <summary>More screenshots: Black Market and Crafting</summary>
@@ -52,7 +57,7 @@ Then open the Transport tab and press **Search**. To fill "My bank", open your b
 
 - Prices come from players through the Albion Online Data Project, so some are hours old. The table shows how old a price is, or marks it as an average. Check it in the game before you buy a lot.
 - Profit is an estimate, not a guarantee.
-- Only the Europe server is supported.
+- Pick your server at the top left. Each server has its own prices, bank, orders and journal in the app.
 
 Found a bug or have an idea? [Open an issue](https://github.com/epikSTAR-1/albion-helper/issues).
 
@@ -68,17 +73,22 @@ Requirements: Windows, .NET 10 SDK.
 
 ## Українською
 
-Безкоштовний помічник для ринку **Albion Online** (сервер Європа, Windows). Порівнює ціни й показує, що вигідно возити, перепродавати чи крафтити.
+Безкоштовний помічник для ринку **Albion Online** (сервери Європа, Америка й Азія, Windows). Порівнює ціни й показує, що вигідно возити, перепродавати чи крафтити.
 
 **Що вміє**
 
 - **Перевезення / Рейс:** що купити в одному місті й продати в іншому. Враховує бюджет, сумку, маунта й пиріг.
+- **Рейс туди й назад:** товар на обидві дороги, срібло за годину і список покупок з галочками.
+- **Мої рейси:** що обіцяв план і що вийшло насправді.
+- **Надійність:** кожна угода має позначку 🟢🟡🔴 за свіжістю цін, кількістю продажів і відхиленням від звичайної ціни; причини видно при наведенні.
+- **Графік ціни:** чотири тижні реальних продажів у кожному місті.
 - **Чорний ринок:** що купити в містах і здати в Caerleon, з трендом ціни за два тижні.
 - **Крафт:** що вигідно крафтити з урахуванням якості, фокусу й мастерок.
 - **Дешеві топ-речі:** речі, виставлені набагато дешевше за звичайну ціну.
 - **Стеження:** звук і повідомлення, коли ціна стала вигідною.
 - **Мій склад:** що з твого банку вигідно продати і де.
 - **Мої ордери / Журнал угод:** чи тебе не перебили і скільки ти реально заробив.
+- **Капітал:** срібло в ордерах, вартість складу й готівка, графік по днях.
 
 **Як встановити**
 

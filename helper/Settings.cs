@@ -1,4 +1,4 @@
-﻿using Microsoft.Win32;
+using Microsoft.Win32;
 using System.Diagnostics;
 using System.Text.Json;
 
@@ -9,7 +9,7 @@ public sealed class Settings
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunName = "AlbionHelper";
-    private static readonly string FilePath = Path.Combine(UserData.Folder, "settings.json");
+    private static readonly string FilePath = Path.Combine(UserData.Root, "settings.json");
     private static readonly string DataClientExe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Albion Data Client", "albiondata-client.exe");
 
     /// <summary>Start with Windows, hidden in the tray (the only reliable "start with the game": something must already run to notice the game).</summary>
@@ -22,7 +22,9 @@ public sealed class Settings
     public bool CheckUpdates { get; set; } = true;
     /// <summary>Listen to other players' market uploads (AODP feed) for amounts in cities the player hasn't opened.</summary>
     public bool LiveFeed { get; set; } = true;
-    /// <summary>Interface language: "en" (default) or "uk".</summary>
+    /// <summary>Game world: "europe", "west" (Americas) or "east" (Asia).</summary>
+    public string Region { get; set; } = Regions.Default;
+    /// <summary>Interface language, one of <see cref="Lang.Codes"/>.</summary>
     public string Language { get; set; } = "en";
     /// <summary>First launch already asked about autostart.</summary>
     public bool Asked { get; set; }
@@ -35,6 +37,7 @@ public sealed class Settings
         {
             if (File.Exists(FilePath) && JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) is { } s)
             {
+                if (!Regions.IsKnown(s.Region)) s.Region = Regions.Default;
                 return s;
             }
         }
@@ -94,5 +97,6 @@ public sealed class Settings
         }
     }
 
-    public string ToJson() => JsonSerializer.Serialize(new { Autostart, StartDataClient, AlertSound, CheckUpdates, LiveFeed, Language, Asked, DataClientInstalled, Version = Updater.CurrentText });
+    /// <param name="seenServer">World the running game is on, if it differs from the chosen one.</param>
+    public string ToJson(string? seenServer = null) => JsonSerializer.Serialize(new { Region, SeenServer = seenServer, Autostart, StartDataClient, AlertSound, CheckUpdates, LiveFeed, Language, Asked, DataClientInstalled, Version = Updater.CurrentText });
 }

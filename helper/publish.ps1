@@ -10,7 +10,8 @@ $dotnet = Join-Path $env:ProgramFiles 'dotnet\dotnet.exe'
     -p:DebugType=none -o $out -nologo -v q
 if ($LASTEXITCODE -ne 0) { throw "publish failed" }
 
-foreach ($f in 'market.html', 'weights.js', 'recipes.js', 'destiny_nodes.js', 'donate.js', 'i18n.js', 'lang_en.js') { Copy-Item (Join-Path $root $f) $out -Force }
+foreach ($f in 'market.html', 'weights.js', 'recipes.js', 'destiny_nodes.js', 'donate.js', 'i18n.js',
+    'trust.js', 'chart.js', 'trips.js', 'capital.js', 'lang_en.js', 'lang_pl.js', 'lang_es.js', 'lang_pt.js') { Copy-Item (Join-Path $root $f) $out -Force }
 Copy-Item (Join-Path $PSScriptRoot 'LICENSE') $out -Force
 Copy-Item (Join-Path $PSScriptRoot 'README.txt') $out -Force
 Copy-Item (Join-Path $PSScriptRoot 'NOTICE.md') $out -Force

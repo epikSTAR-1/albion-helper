@@ -1,4 +1,4 @@
-﻿using StatisticsAnalysisTool.Network;
+using StatisticsAnalysisTool.Network;
 using System.Diagnostics;
 
 namespace AlbionHelper;
@@ -6,16 +6,18 @@ namespace AlbionHelper;
 internal static class Program
 {
     private const string Title = "Albion Helper";
-    private const string ShowSignalName = @"Local\AlbionHelper.Show";
+    private const string RestartArg = "--updated";
+    private static readonly string InstanceName = UserData.TestHome is null ? @"Local\AlbionHelper" : @"Local\AlbionHelper.Test";
+    private static readonly string ShowSignalName = InstanceName + ".Show";
 
     [STAThread]
     private static void Main(string[] args)
     {
         var trayStart = args.Contains("--tray", StringComparer.OrdinalIgnoreCase);
-        using var single = new Mutex(true, @"Local\AlbionHelper", out var first);
-        if (!first && args.Contains("--updated"))
+        using var single = new Mutex(true, InstanceName, out var first);
+        if (!first && args.Contains(RestartArg))
         {
-            // started by the updater: the old copy is closing, wait for it
+            // started by the updater or a change of game world: the old copy is closing, wait for it
             try { first = single.WaitOne(TimeSpan.FromSeconds(15)); }
             catch (AbandonedMutexException) { first = true; }
         }
@@ -35,6 +37,7 @@ internal static class Program
         // first launch: the page itself offers autostart (Settings.Asked = false until answered)
         var settings = Settings.Load();
         Lang.Code = settings.Language;
+        UserData.UseRegion(settings.Region);
 
         // Npcap can't be bundled (license): offer a one-click download + install from npcap.com
         if (!NpcapSetup.Ensure())
@@ -74,7 +77,7 @@ internal static class Program
         builder.AddResponseHandler(new MailInfosHandler(market));
         builder.AddResponseHandler(new ReadMailHandler(market));
 
-        using var capture = new Capture(builder.Build());
+        using var capture = new Capture(builder.Build(), settings.Region);
         try
         {
             if (capture.Start() == 0)
@@ -136,7 +139,7 @@ internal static class Program
         {
             if (settings.LiveFeed && feed is null)
             {
-                feed = new OrderFeed(market);
+                feed = new OrderFeed(market, Regions.FeedPort(settings.Region));
                 feed.Start();
             }
             else if (!settings.LiveFeed && feed is not null)
@@ -149,6 +152,23 @@ internal static class Program
         using var feedTimer = new System.Windows.Forms.Timer { Interval = 60_000 };
         feedTimer.Tick += (_, _) => Task.Run(market.FlushFeed);
         feedTimer.Start();
+        capture.OtherServerSeen += server =>
+        {
+            DebugLog.Line($"the game is on server {server}, the app is set to {settings.Region}: packets skipped");
+            window.BeginInvoke(() => window.Notify("otherserver:" + server));
+        };
+        // everything (data folder, feed, capture) is bound to one world at start, so a change simply restarts the app
+        void ChangeRegion(string? region)
+        {
+            if (!Regions.IsKnown(region) || region == settings.Region)
+            {
+                return;
+            }
+            settings.Region = region!;
+            settings.Save();
+            Process.Start(new ProcessStartInfo(Environment.ProcessPath!, window.Visible ? RestartArg : RestartArg + " --tray") { UseShellExecute = false, WorkingDirectory = AppContext.BaseDirectory });
+            window.ExitApp();
+        }
         destinyChanged = what => window.BeginInvoke(() => window.Notify(what));
         window.PageAlert += text =>
         {
@@ -199,7 +219,11 @@ internal static class Program
         {
             if (msg == "getsettings")
             {
-                window.Notify("settings:" + settings.ToJson());
+                window.Notify("settings:" + settings.ToJson(capture.OtherServer));
+            }
+            else if (msg.StartsWith("region:", StringComparison.Ordinal))
+            {
+                ChangeRegion(msg[7..]);
             }
             else if (msg.StartsWith("settings:", StringComparison.Ordinal))
             {
@@ -213,7 +237,7 @@ internal static class Program
                     if (r.TryGetProperty("Asked", out var q)) settings.Asked = q.GetBoolean();
                     if (r.TryGetProperty("CheckUpdates", out var u)) settings.CheckUpdates = u.GetBoolean();
                     if (r.TryGetProperty("LiveFeed", out var lf)) settings.LiveFeed = lf.GetBoolean();
-                    if (r.TryGetProperty("Language", out var lg) && lg.GetString() is "en" or "uk")
+                    if (r.TryGetProperty("Language", out var lg) && Lang.Codes.Contains(lg.GetString()))
                     {
                         settings.Language = lg.GetString()!;
                         Lang.Code = settings.Language;
@@ -228,7 +252,7 @@ internal static class Program
                 {
                     // malformed request from the page: ignore
                 }
-                window.Notify("settings:" + settings.ToJson());
+                window.Notify("settings:" + settings.ToJson(capture.OtherServer));
             }
             else if (msg == "checkupdate")
             {

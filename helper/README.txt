@@ -1,17 +1,22 @@
-Albion Helper — market helper for Albion Online (Europe server)
+Albion Helper — market helper for Albion Online (Europe, Americas, Asia)
 (Українська версія — нижче. The app language can be switched in ⚙ Settings.)
 
 WHAT IT DOES
 - Transport: what to buy in one city and sell in another (weight, mount, bag, pie included).
 - Cheap gear: items listed far below their usual price.
 - My bank: what in your bank is worth selling, and where. Recorded automatically when you open a bank in the game.
-- Trip: a ready shopping list for one trip within your budget and weight.
+- Trip: a ready shopping list for one trip within your budget and weight, there and back, with a checklist.
+- My trips: what the plan promised and what really came out.
+- Reliability: every deal is marked green / yellow / red; hover the score to see why.
+- Price chart: click the small line icon next to an item name.
+- Capital: silver in orders + bank value + cash, with a daily graph.
 - Crafting: what is profitable to craft.
 - My orders: whether you have been outbid (open your market orders in the game).
 - Trade journal: how much you earned (open the sale/purchase mails in the game).
 - Black Market: what to buy on the market and sell to the Black Market in Caerleon (instant or buy order, 2-week trend).
 - Watchlist: sound + notification when an item gets cheaper/dearer than your price.
-- Settings: language, start with Windows, Albion Data Client, sound, updates.
+- Server: pick Europe, Americas or Asia at the top left; each has its own data.
+- Settings: language (English, Spanish, Polish, Portuguese, Ukrainian), start with Windows, Albion Data Client, sound, updates.
 
 UPDATES
 The app checks for new versions itself; when one is out, an "Update" button appears at the top.
@@ -28,7 +33,7 @@ HOW TO INSTALL
 3. A yellow "A" coin appears next to the clock. Double-click it to open the app.
 4. In the game, open a bank chest and its tabs — a second later they show up in "My bank".
 
-Prices come from the Albion Online Data Project (europe.albion-online-data.com).
+Prices come from the Albion Online Data Project (albion-online-data.com).
 For fresher prices also run Albion Data Client: https://www.albion-online-data.com/
 
 IS IT SAFE
@@ -41,19 +46,24 @@ GPL-3.0. Packet parsing comes from Statistics Analysis Tool by Triky313
 
 ==========================================================================
 
-Albion Helper — помічник для ринку Albion Online (сервер Європа)
+Albion Helper — помічник для ринку Albion Online (Європа, Америка, Азія)
 
 ЩО ВМІЄ
 - Вкладка «Перевезення»: що купити в одному місті й продати в іншому (з вагою, маунтом, сумкою, пирогом).
 - «Дешеві топ-речі»: речі, виставлені набагато дешевше за звичайну ціну.
 - «Мій склад»: що з твого банку вигідно продати і де. Склад записується сам, коли відкриваєш банк у грі.
-- «Рейс»: готовий список закупівлі на одну поїздку в межах бюджету й ваги.
+- «Рейс»: готовий список закупівлі на одну поїздку в межах бюджету й ваги, туди й назад, з галочками.
+- «Мої рейси»: що обіцяв план і що вийшло насправді.
+- «Надійність»: кожна угода позначена зеленим / жовтим / червоним; наведи мишку — побачиш причини.
+- Графік ціни: натисни маленький значок лінії біля назви предмета.
+- «Капітал»: срібло в ордерах + вартість складу + готівка, з графіком по днях.
 - «Крафт»: що вигідно крафтити.
 - «Мої ордери»: чи тебе не перебили (відкрий у грі свої ордери на ринку).
 - «Журнал угод»: скільки заробив (відкрий у грі листи про продажі й покупки).
 - «Чорний ринок»: що купити на ринку й здати на чорний ринок у Caerleon.
 - «Стеження»: звук і повідомлення, коли предмет стане дешевшим/дорожчим за твою ціну.
-- «Налаштування»: запуск разом з Windows, Albion Data Client, звук, оновлення.
+- Сервер: обери Європу, Америку чи Азію вгорі зліва; у кожного свої дані.
+- «Налаштування»: мова, запуск разом з Windows, Albion Data Client, звук, оновлення.
 
 ОНОВЛЕННЯ
 Програма сама перевіряє нові версії. Коли вийде нова — вгорі з'явиться кнопка «Оновити».
@@ -71,7 +81,7 @@ Albion Helper — помічник для ринку Albion Online (сервер
 3. Біля годинника з'явиться жовта монетка «A». Подвійний клік — відкрити ринок.
 4. У грі підійди до сундука банку й відкрий вкладки — через секунду вони з'являться у вкладці «Мій склад».
 
-Ціни беруться з Albion Online Data Project (europe.albion-online-data.com).
+Ціни беруться з Albion Online Data Project (albion-online-data.com).
 Щоб ціни були свіжими, корисно також запускати Albion Data Client: https://www.albion-online-data.com/
 
 ЧИ ЦЕ БЕЗПЕЧНО

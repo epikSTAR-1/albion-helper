@@ -1,11 +1,17 @@
-// Interface language. The page is written in Ukrainian; for English every text node, title, placeholder,
-// alert and status line is translated on the fly from window.EN (lang_en.js).
+// Interface language. The page is written in Ukrainian; for any other language every text node, title, placeholder,
+// alert and status line is translated on the fly from window.DICT (lang_<code>.js, loaded here).
 // Lookup key = text with every number and every Latin run (item names, cities, "ROI"...) replaced by {0},{1}...
 // so "Готово: 270 угод у Lymhurst" and "Готово: 12 угод у Martlock" share one entry: "Готово: {0} угод у {1}".
 (function () {
   const q = new URLSearchParams(location.search).get('lang');
-  if (q === 'en' || q === 'uk') localStorage.setItem('ao_lang', q);
-  const LANG = window.LANG = localStorage.getItem('ao_lang') || 'en';
+  // code -> locale for numbers, locale for dates
+  const LANGS = { en: ['en-US', 'en-GB'], uk: ['uk-UA'], pl: ['pl-PL'], es: ['es-ES'], pt: ['pt-BR'] };
+  if (LANGS[q]) localStorage.setItem('ao_lang', q);
+  const saved = localStorage.getItem('ao_lang');
+  const LANG = window.LANG = LANGS[saved] ? saved : 'en';
+  window.LOCALE = LANGS[LANG][0];
+  window.DATE_LOCALE = LANGS[LANG].at(-1);
+  if (LANG !== 'uk') document.write('<script src="lang_' + LANG + '.js" onerror="window.DICT={}"><\/script>');
   const CYR = /[А-Яа-яІіЇїЄєҐґ]/;
   // numbers (with thousands separators, times, signs, %), Latin runs (names), quoted names «...»
   const TOKEN = /«[^»]*»|[+\-−]?\d+(?:[\s\u00a0\u202f.,:]\d+)*(?:\s?%)?|[A-Za-z][A-Za-z0-9'’@._\-]*(?:[ \u00a0][A-Za-z0-9'’@._\-]+)*/g;
@@ -26,7 +32,7 @@
     return v;
   }
   function look(s) {
-    const D = window.EN || {};
+    const D = window.DICT || {};
     if (D[s] != null) return D[s];
     const [key, vals] = norm(s);
     if (D[key] != null) return fill(D[key], vals);
@@ -54,10 +60,10 @@
     }
     return lead + r + tail;
   }
-  const tr = window.tr = t => (LANG !== 'en' || t == null || !CYR.test(String(t))) ? t : String(t).split('\n').map(seg).join('\n');
+  const tr = window.tr = t => (LANG === 'uk' || t == null || !CYR.test(String(t))) ? t : String(t).split('\n').map(seg).join('\n');
 
-  if (LANG !== 'en') return;
-  document.documentElement.lang = 'en';
+  document.documentElement.lang = LANG;
+  if (LANG === 'uk') return;
   const ATTRS = ['title', 'placeholder', 'aria-label'];
   // write only when the text really changes, or the observer would wake itself up forever
   function attr(el, a) { const v = el.getAttribute(a); if (v && CYR.test(v)) { const t = tr(v); if (t !== v) el.setAttribute(a, t); } }

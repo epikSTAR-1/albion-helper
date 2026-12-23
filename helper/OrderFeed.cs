@@ -5,14 +5,13 @@ using System.Text.Json;
 namespace AlbionHelper;
 
 /// <summary>
-/// Listens (read-only) to the public Albion Online Data Project order feed for Europe: orders that other players'
+/// Listens (read-only) to the public Albion Online Data Project order feed of one game world: orders that other players'
 /// Data Clients upload when they open an item on the market, with amounts. Minimal NATS text protocol over TCP.
 /// Traffic is small (~100 KB per minute).
 /// </summary>
 public sealed class OrderFeed : IDisposable
 {
     private const string Host = "nats.albion-online-data.com";
-    private const int Port = 34222; // Europe
     private const string Subject = "marketorders.ingest";
 
     // AODP location ids of the markets the tool works with
@@ -23,13 +22,18 @@ public sealed class OrderFeed : IDisposable
     };
 
     private readonly MarketTracker _market;
+    private readonly int _port;
     private readonly CancellationTokenSource _stop = new();
     private Task? _loop;
 
     public long Orders { get; private set; }
     public DateTime LastMessageUtc { get; private set; }
 
-    public OrderFeed(MarketTracker market) => _market = market;
+    public OrderFeed(MarketTracker market, int port)
+    {
+        _market = market;
+        _port = port;
+    }
 
     public bool Running => _loop is { IsCompleted: false };
 
@@ -74,7 +78,7 @@ public sealed class OrderFeed : IDisposable
     private async Task ListenAsync(CancellationToken stop)
     {
         using var tcp = new TcpClient();
-        await tcp.ConnectAsync(Host, Port, stop);
+        await tcp.ConnectAsync(Host, _port, stop);
         await using var net = tcp.GetStream();
         using var reader = new StreamReader(net, new UTF8Encoding(false), false, 65536);
         await using var writer = new StreamWriter(net, new UTF8Encoding(false)) { NewLine = "\r\n", AutoFlush = true };
