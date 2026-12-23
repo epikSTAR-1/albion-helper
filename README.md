@@ -17,6 +17,7 @@ It compares market prices and shows what to haul, flip or craft, and how much yo
 - **Black Market:** what to buy in the cities and sell in Caerleon, with a two-week price trend.
 - **Crafting:** what is profitable to craft, including quality, focus and your masteries. Tells whether a salad pays off, and what you can make from your own bank.
 - **Refining:** what to refine and in which city, with or without focus, or whether to sell the raw material as it is.
+- **Artifacts:** whether melding 50 fragments into a random artifact pays off, with the real odds.
 - **Enchanting:** buy a plain item, add runes, souls or relics, sell it for more.
 - **Island:** what to plant and breed, in silver per day.
 - **Cheap gear:** items listed far below their usual price.

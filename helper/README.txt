@@ -12,6 +12,7 @@ WHAT IT DOES
 - Capital: silver in orders + bank value + cash, with a daily graph.
 - Crafting: what is profitable to craft, whether a salad pays off, what you can make from your own bank.
 - Refining: what to refine and where, or whether to sell it raw.
+- Artifacts: does melding 50 fragments into a random artifact pay off, with the real odds.
 - Enchanting: buy a plain item, add runes / souls / relics, sell it for more.
 - Island: what to plant and breed, silver per day.
 - Servers: how lively each server is right now.

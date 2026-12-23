@@ -1,4 +1,4 @@
-﻿# Builds the shareable folder F:\CreateGame\tools\albion\AlbionHelper (exe + market tool) and a zip for friends.
+# Builds the shareable folder F:\CreateGame\tools\albion\AlbionHelper (exe + market tool) and a zip for friends.
 param([string]$Out) # optional build folder (default tools\albion\AlbionHelper; another one keeps the running copy for a self-update)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -12,7 +12,7 @@ if ($LASTEXITCODE -ne 0) { throw "publish failed" }
 
 foreach ($f in 'market.html', 'weights.js', 'recipes.js', 'destiny_nodes.js', 'donate.js', 'i18n.js',
     'trust.js', 'chart.js', 'trips.js', 'capital.js', 'gamedata.js', 'industry.js',
-    'advice.js', 'servers.js', 'share.js', 'phone.js', 'masteries.js', 'lang_en.js', 'lang_pl.js', 'lang_es.js', 'lang_pt.js') { Copy-Item (Join-Path $root $f) $out -Force }
+    'advice.js', 'servers.js', 'share.js', 'phone.js', 'masteries.js', 'melding.js', 'lang_en.js', 'lang_pl.js', 'lang_es.js', 'lang_pt.js') { Copy-Item (Join-Path $root $f) $out -Force }
 Copy-Item (Join-Path $PSScriptRoot 'LICENSE') $out -Force
 Copy-Item (Join-Path $PSScriptRoot 'README.txt') $out -Force
 Copy-Item (Join-Path $PSScriptRoot 'NOTICE.md') $out -Force

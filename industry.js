@@ -1,6 +1,13 @@
 // Making things instead of carrying them: salads and own bank for crafting, refining, enchanting, island farming.
 // Game numbers live in gamedata.js; prices, sorting and table helpers come from the page.
 
+// ---------- recipes ----------
+/** Every way to make an item: [amount, silver, [[material, count, returnable]], focus]. The game lists some alternatives, e.g. a faction heart instead of one raw resource. */
+const recipesOf = id => { const r = RECIPES[id]; return r ? [[r[0], r[1], r[2], r[4]], ...(r[8] || [])] : [] };
+/** What the station takes for one craft: item value x 0.1125 nutrition, priced per 100. */
+const stationFee = (id, amt, per100) => RECIPES[id][7] * amt * 0.1125 * per100 / 100;
+const ALT_TAG = '<br><span class="tag good" title="У цієї речі кілька рецептів, тут узято найдешевший за сьогоднішніми цінами">дешевший рецепт</span>';
+
 // ---------- shared price helpers ----------
 /** id -> quality -> city -> price row */
 async function priceBook(ids, places, suffix, label, from, total) {
@@ -110,40 +117,45 @@ function batchFor(need, max, stock, lim, other) {
 // ---------- tab: refining ----------
 const REFINED = /^T[4-8]_(PLANKS|METALBAR|CLOTH|LEATHER|STONEBLOCK)/;
 const DAY_FOCUS = 10000;
-const returnOf = (city, raw, focus) => { const b = REFINE_BASE + (REFINE_CITY[raw.match(/_(ORE|FIBER|ROCK|HIDE|WOOD)/)[1]] === city ? REFINE_BONUS : 0) + (focus ? REFINE_FOCUS : 0); return b / (1 + b) };
+const RAW = /_(ORE|FIBER|ROCK|HIDE|WOOD)/;
+const returnOf = (city, home, focus) => { const b = REFINE_BASE + (home === city ? REFINE_BONUS : 0) + (focus ? REFINE_FOCUS : 0); return b / (1 + b) };
 let resF = [], sortF = { k: 'exp', d: -1 };
 async function runRefine(c) {
   if (!c.craftTiers.length || !c.craftEnchs.length) throw Error('Оберіть тір і зачарування');
   const names = await items(), tax = taxOf(c), fresh = d => ageH(d) <= c.maxAge;
   const prods = Object.keys(RECIPES).filter(id => REFINED.test(id) && names[id] && c.craftTiers.includes(id[1]) && c.craftEnchs.includes(String(enchOf(id))));
   if (!prods.length) throw Error('Немає рецептів під ці фільтри');
-  const ids = [...new Set(prods.flatMap(id => [id, ...RECIPES[id][2].map(r => r[0])]))];
+  const ids = [...new Set(prods.flatMap(id => [id, ...recipesOf(id).flatMap(v => v[2].map(r => r[0]))]))];
   const P = await priceBook(ids, CITIES, '&qualities=1', 'Ціни сировини й рафінату', 0, 2);
   const hist = digestHistory(await fetchAll('history', ids, '.json?locations=' + cityList + '&qualities=1&time-scale=24', 'Обсяги продажів', 1, 2));
   const res = [];
   for (const id of prods) {
-    const [amt, , [[raw, n], low]] = RECIPES[id], H = hist[id]?.[1];
-    const r = cheapest(P[raw]?.[1], CITIES, fresh), l = low ? cheapest(P[low[0]]?.[1], CITIES, fresh) : null;
-    const s = bestSale(P[id]?.[1], H, CITIES, tax, fresh);
-    if (!r || (low && !l) || !s || s.vol == null) continue;
-    const at = c.rfCity || REFINE_CITY[raw.match(/_(ORE|FIBER|ROCK|HIDE|WOOD)/)[1]];
-    const lowCost = l ? low[1] * l.p : 0, fee = (n * resValue(raw) + (low ? low[1] * resValue(low[0]) : 0)) * 0.1125 * c.fee / 100;
-    const plain = returnOf(at, raw, false), used = returnOf(at, raw, c.rfFocus);
-    const costAt = ret => ((n * r.p + lowCost) * (1 - ret) + fee) / amt;
-    const sp = specOf(id), focus = RECIPES[id][4] * 0.5 ** (sp.fce / 1e4) / amt;
-    const spf = focus > 0 ? (costAt(plain) - costAt(returnOf(at, raw, true))) / focus : null;
+    const H = hist[id]?.[1], s = bestSale(P[id]?.[1], H, CITIES, tax, fresh), home = REFINE_CITY[RECIPES[id][2][0][0].match(RAW)[1]], at = c.rfCity || home;
+    if (!s || s.vol == null) continue;
+    const plain = returnOf(at, home, false), used = returnOf(at, home, c.rfFocus);
+    let v = null;
+    recipesOf(id).forEach(([amt, silver, mats, baseFocus], alt) => {
+      const parts = mats.map(([m, n]) => ({ m, n, b: cheapest(P[m]?.[1], CITIES, fresh) }));
+      if (parts.some(x => !x.b)) return;
+      const all = parts.reduce((sum, x) => sum + x.n * x.b.p, 0), fee = stationFee(id, amt, c.fee) + silver, costAt = ret => (all * (1 - ret) + fee) / amt;
+      if (!v || costAt(used) < v.costAt(used)) v = { amt, alt, parts, all, fee, costAt, baseFocus };
+    });
+    if (!v) continue;
+    const { amt, fee, costAt } = v, main = v.parts.find(x => RAW.test(x.m)), raw = main.m, n = main.n, r = main.b, rest = v.all - n * r.p;
+    const sp = specOf(id), focus = v.baseFocus * 0.5 ** (sp.fce / 1e4) / amt;
+    const spf = focus > 0 ? (costAt(plain) - costAt(returnOf(at, home, true))) / focus : null;
     const cost = costAt(used), profit = s.best - cost, roi = profit / cost * 100;
     // the same raw material, if it is already yours: refine it or sell it as it is?
     const rawSale = bestSale(P[raw]?.[1], hist[raw]?.[1], CITIES, tax, fresh);
-    const perRaw = (s.best * amt - lowCost * (1 - used) - fee) / (n * (1 - used));
+    const perRaw = (s.best * amt - rest * (1 - used) - fee) / (n * (1 - used));
     const qty = Math.max(0, Math.floor(Math.min(c.lim / cost, Math.max(1, s.vol * 0.25), c.rfFocus && focus > 0 ? DAY_FOCUS / focus : Infinity)));
     if (qty < 1 || roi < c.rfRoi) continue;
     res.push(rate({
-      id, name: names[id], tier: tierOf(id), at, ret: used, bonus: REFINE_CITY[raw.match(/_(ORE|FIBER|ROCK|HIDE|WOOD)/)[1]] === at, cost, profit, roi, focus, spf, spec: sp,
-      buy: [`${n}× ${names[raw]} — ${r.city}, по ${fmt(r.p)}`, ...(l ? [`${low[1]}× ${names[low[0]] || low[0]} — ${l.city}, по ${fmt(l.p)}`] : []), `податок станції ≈ ${fmt(fee)} за крафт`].join('\n'),
-      from: [...new Set([r.city, ...(l ? [l.city] : [])])].join(', '), city: s.city, how: s.how, net: s.best, sellAt: s.price, vol: s.vol, qty, exp: qty * profit,
+      id, name: names[id], tier: tierOf(id), at, ret: used, bonus: home === at, alt: v.alt, cost, profit, roi, focus, spf, spec: sp,
+      buy: [...v.parts.map(x => `${x.n}× ${names[x.m] || x.m} — ${x.b.city}, по ${fmt(x.b.p)}`), `податок станції ≈ ${fmt(fee)} за крафт`].join('\n'),
+      from: [...new Set(v.parts.map(x => x.b.city))].join(', '), city: s.city, how: s.how, net: s.best, sellAt: s.price, vol: s.vol, qty, exp: qty * profit,
       perRaw, rawNet: rawSale?.best ?? null, rawCity: rawSale?.city, rawDiff: rawSale ? (perRaw / rawSale.best - 1) * 100 : null
-    }, { ages: [r.age, l?.age, s.age], vol: s.vol, sell: s.avg ? s.price / s.avg : null, buy: hist[raw]?.[1]?.[r.city]?.avg ? r.p / hist[raw][1][r.city].avg : null, capped: s.how === 'so' && s.capped, roi, waits: s.how === 'so' }));
+    }, { ages: [...v.parts.map(x => x.b.age), s.age], vol: s.vol, sell: s.avg ? s.price / s.avg : null, buy: hist[raw]?.[1]?.[r.city]?.avg ? r.p / hist[raw][1][r.city].avg : null, capped: s.how === 'so' && s.capped, roi, waits: s.how === 'so' }));
   }
   const { rows, hidden } = trusted(res, c.minTrust);
   resF = rows; renderF();
@@ -156,7 +168,7 @@ function renderF() {
   $('rowsF').innerHTML = sorted(resF, sortF).map(d => `<tr>
     ${nameCell(d)}<td>${d.tier}</td>
     <td class="l">${d.at}<br><span class="tag ${d.bonus ? 'good' : ''}">повернення ${(d.ret * 100).toFixed(1)} %</span></td>
-    <td class="l" title="${d.buy.replace(/"/g, '&quot;')}" style="cursor:help">${d.from}<br><span class="tag">наведи — що і почім</span></td>
+    <td class="l" title="${d.buy.replace(/"/g, '&quot;')}" style="cursor:help">${d.from}<br><span class="tag">наведи — що і почім</span>${d.alt ? ALT_TAG : ''}</td>
     <td>${fmt(d.cost)}</td><td class="l">${d.city}</td><td>${fmt(d.net)}<br><span class="tag">${howTxt(d.how)}</span></td>
     <td class="${goodBad(d.profit)}">${plus(d.profit)}</td><td class="${d.roi > 0 ? roiCls(d.roi) : 'bad'}">${Math.round(d.roi)}</td>
     <td class="${d.spf > 0 ? 'good' : 'dim'}">${d.spf == null ? '—' : d.spf.toFixed(1)}<br><span class="tag">фокусу на шт: ${fmt(d.focus)}</span></td>
