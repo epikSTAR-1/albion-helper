@@ -340,6 +340,7 @@ td input[type=checkbox],.topbar input{accent-color:var(--gold);width:16px;height
 <script src="recipes.js"></script>
 <script src="destiny_nodes.js" onerror="window.DESTINY_NODES=null"></script>
 <script src="donate.js" onerror="window.DONATE=null"></script>
+<script src="pricecache.js"></script>
 <script src="trust.js"></script>
 <script src="chart.js"></script>
 <script src="trips.js"></script>
@@ -714,8 +715,7 @@ new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('hdr'
 
 // ---------- network ----------
 let last=0;
-// answers are reused: sales history changes once a day (keep 60 min), prices keep 30 min — repeat searches are instant;
-// fresher in-game / other players' data is laid over cached prices on every search (applyLive), «Очистити кеш цін» forces a reload
+// single questions (chart, watchlist, servers) are remembered by address; the big searches go through pricecache.js
 const CACHE=new Map();
 async function get(url,maxAge){
   const ttl=maxAge??(url.includes('/history/')?60*60e3:30*60e3), hit=CACHE.get(url);
@@ -739,14 +739,6 @@ function batches(ids,base,suffix){
   const len=a=>(base+a.map(encodeURIComponent).join(',')+suffix).length;
   for(const id of ids){ if(cur.length&&len([...cur,id])>3800){out.push(cur);cur=[]} cur.push(id) }
   if(cur.length) out.push(cur); return out;
-}
-async function fetchAll(kind,ids,suffix,label,from,total){
-  const base=API+'/'+kind+'/', parts=batches(ids,base,suffix), out=[];
-  for(let i=0;i<parts.length;i++){
-    if(label){say(`${label}: пакет ${i+1} з ${parts.length}…`); prog(from+i/parts.length,total)} // no label = quiet background work
-    out.push(...await get(base+parts[i].map(encodeURIComponent).join(',')+suffix));
-  }
-  return kind==='prices'?applyLive(out,ids,/qualities=1(&|$)/.test(suffix)?'1':null):out;
 }
 // prices the player saw on the in-game market (Albion Helper, live.js) override older public data
 const apiDate=ms=>new Date(ms).toISOString().slice(0,19);
@@ -1275,7 +1267,7 @@ $('sTest').onclick=()=>{ if(HOST) toHost('testsound'); else say('Звук пра
 $('sFolder').onclick=()=>{ if(HOST) toHost('openfolder'); else say('Папка доступна тільки у вікні Albion Helper.',1) };
 $('sLang').value=LANG;
 $('sLang').onchange=()=>{ const l=$('sLang').value; localStorage.setItem('ao_lang',l); toHost('settings:'+JSON.stringify({Language:l})); location.replace(location.pathname+'?lang='+l) };
-$('sCache').onclick=()=>{CACHE.clear(); watchCache=null; say('Кеш цін очищено — наступний пошук візьме свіжі дані.')};
+$('sCache').onclick=()=>{CACHE.clear(); forgetPrices(); watchCache=null; say('Кеш цін очищено — наступний пошук візьме свіжі дані.')};
 $('sReset').onclick=()=>{ if(!confirm('Повернути фільтри всіх вкладок до стандартних? Пресети, стеження й мастерки залишаться.')) return;
   localStorage.removeItem('ao_cfg'); location.reload() };
 if(HOST) toHost('getsettings');
