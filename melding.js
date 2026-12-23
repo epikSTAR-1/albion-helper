@@ -24,8 +24,8 @@ async function runMeld(c) {
   const names = await items(), tax = taxOf(c), fresh = d => ageH(d) <= c.maxAge;
   const frags = [4, 5, 6, 7, 8].flatMap(t => Object.keys(MELD).map(k => `T${t}_${k}`));
   const arts = c.mlTiers.flatMap(t => c.mlKinds.flatMap(k => meldPool(k, 'ALL').map(a => `T${t}_ARTEFACT_${a}`)));
-  const P = await priceBook([...frags, ...arts], CITIES, '&qualities=1', 'Ціни уламків і артефактів', 0, 2);
-  const hist = digestHistory(await fetchAll('history', arts, '.json?locations=' + cityList + '&qualities=1&time-scale=24', 'Обсяги продажів', 1, 2));
+  const P = await priceBook([...frags, ...arts], CITIES, '&qualities=1', note(c,'Ціни уламків і артефактів'), 0, 2);
+  const hist = digestHistory(await fetchAll('history', arts, '.json?locations=' + cityList + '&qualities=1&time-scale=24', note(c,'Обсяги продажів'), 1, 2));
 
   // a fragment is bought, or transmuted at the same foundry from cheaper ones
   const memo = {};

@@ -126,8 +126,8 @@ async function runRefine(c) {
   const prods = Object.keys(RECIPES).filter(id => REFINED.test(id) && names[id] && c.craftTiers.includes(id[1]) && c.craftEnchs.includes(String(enchOf(id))));
   if (!prods.length) throw Error('Немає рецептів під ці фільтри');
   const ids = [...new Set(prods.flatMap(id => [id, ...recipesOf(id).flatMap(v => v[2].map(r => r[0]))]))];
-  const P = await priceBook(ids, CITIES, '&qualities=1', 'Ціни сировини й рафінату', 0, 2);
-  const hist = digestHistory(await fetchAll('history', ids, '.json?locations=' + cityList + '&qualities=1&time-scale=24', 'Обсяги продажів', 1, 2));
+  const P = await priceBook(ids, CITIES, '&qualities=1', note(c,'Ціни сировини й рафінату'), 0, 2);
+  const hist = digestHistory(await fetchAll('history', ids, '.json?locations=' + cityList + '&qualities=1&time-scale=24', note(c,'Обсяги продажів'), 1, 2));
   const res = [];
   for (const id of prods) {
     const H = hist[id]?.[1], s = bestSale(P[id]?.[1], H, CITIES, tax, fresh), home = REFINE_CITY[RECIPES[id][2][0][0].match(RAW)[1]], at = c.rfCity || home;
@@ -189,8 +189,8 @@ async function runEnchant(c) {
   const ids = bases.flatMap(id => [...Array(top + 1).keys()].map(e => lv(id, e)));
   const sellAt = c.enSell === 'bm' ? [BM] : c.enSell === 'royal' ? CITIES : [...CITIES, BM];
   const stones = c.enTiers.flatMap(t => ENCHANT_STONES.map(s => `T${t}_${s}`));
-  const S = await priceBook(stones, CITIES, '&qualities=1', 'Ціни рун, душ і реліктів', 0, 3);
-  const P = await priceBook(ids, [...new Set([...CITIES, ...sellAt])], '', `Ціни (${ids.length} речей)`, 1, 3);
+  const S = await priceBook(stones, CITIES, '&qualities=1', note(c,'Ціни рун, душ і реліктів'), 0, 3);
+  const P = await priceBook(ids, [...new Set([...CITIES, ...sellAt])], '', note(c,`Ціни (${ids.length} речей)`), 1, 3);
   // where to shop: everything in one city (no detour for the runes), in the chosen city, or wherever it is cheapest
   const shops = (c.enBuy === 'any' ? [CITIES] : (CITIES.includes(c.enBuy) ? [c.enBuy] : CITIES).map(city => [city]))
     .map(places => ({ places, stone: Object.fromEntries(stones.map(s => [s, cheapest(S[s]?.[1], places, fresh)])) }));
@@ -232,7 +232,7 @@ async function runEnchant(c) {
     return out;
   };
   const cand = all(null).sort((a, b) => b.profit - a.profit), hot = new Set(cand.map(d => d.id).filter((id, i, a) => a.indexOf(id) === i).slice(0, 900)); // bait prices lead this list, the real deals come after them
-  const hist = hot.size ? digestHistory(await fetchAll('history', [...hot], `.json?locations=${sellAt.map(encodeURIComponent).join(',')}&time-scale=24`, 'Обсяги продажів', 2, 3)) : {};
+  const hist = hot.size ? digestHistory(await fetchAll('history', [...hot], `.json?locations=${sellAt.map(encodeURIComponent).join(',')}&time-scale=24`, note(c,'Обсяги продажів'), 2, 3)) : {};
   const res = all(hist).filter(d => hot.has(d.id)).map(d => {
     const { sale } = d, qty = Math.max(1, Math.floor(Math.min(c.lim / d.cost, (sale.vol ?? 0) * 0.25)));
     return rate({ ...d, name: names[d.id] || d.id, tier: tierOf(d.id), city: sale.city, buyCity: d.b.city, net: sale.best, vol: sale.vol, qty, exp: qty * d.profit },
@@ -263,8 +263,8 @@ async function runFarm(c) {
   const plants = Object.entries(PLANTS), animals = Object.entries(ANIMALS), crops = plants.map(([, p]) => p[0]), meats = [3, 4, 5, 6, 7, 8].map(t => `T${t}_MEAT`);
   const grown = id => id.replace(/_BABY$/, '_GROWN');
   const ids = [...new Set([...plants.flatMap(([s, p]) => [s, p[0]]), ...animals.flatMap(([b, a]) => [b, grown(b), ...(a[7] ? [a[7][0]] : [])]), ...meats])].filter(id => names[id]);
-  const P = await priceBook(ids, CITIES, '&qualities=1', 'Ціни врожаю, насіння й тварин', 0, 2);
-  const hist = digestHistory(await fetchAll('history', ids, '.json?locations=' + cityList + '&qualities=1&time-scale=24', 'Обсяги продажів', 1, 2));
+  const P = await priceBook(ids, CITIES, '&qualities=1', note(c,'Ціни врожаю, насіння й тварин'), 0, 2);
+  const hist = digestHistory(await fetchAll('history', ids, '.json?locations=' + cityList + '&qualities=1&time-scale=24', note(c,'Обсяги продажів'), 1, 2));
   const buy = (id, npc) => { const m = cheapest(P[id]?.[1], CITIES, fresh); return npc && (!m || npc <= m.p) ? { p: npc, city: 'фермер на острові', age: 0 } : m };
   const sale = id => bestSale(P[id]?.[1], hist[id]?.[1], CITIES, tax, fresh);
   const bonusOf = list => c.farmCity && list.includes(c.farmCity) ? 1.1 : 1;

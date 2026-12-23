@@ -165,6 +165,7 @@ td input[type=checkbox],.topbar input{accent-color:var(--gold);width:16px;height
   </details>
   <div class="box">
     <label><input type="checkbox" id="prem"> У мене є Premium</label>
+    <div class="tag" id="preload" hidden></div>
     <a id="donate" hidden target="_blank" rel="noopener" title="Добровільно — усі функції працюють і без цього">❤ Підтримати автора</a>
   </div>
 </nav>
@@ -341,6 +342,7 @@ td input[type=checkbox],.topbar input{accent-color:var(--gold);width:16px;height
 <script src="destiny_nodes.js" onerror="window.DESTINY_NODES=null"></script>
 <script src="donate.js" onerror="window.DONATE=null"></script>
 <script src="pricecache.js"></script>
+<script src="preload.js"></script>
 <script src="trust.js"></script>
 <script src="chart.js"></script>
 <script src="trips.js"></script>
@@ -474,6 +476,8 @@ for(const n of ['vaults','live','orders','journal','destiny']) document.write(`<
   </div>
   <div class="setbox">
     <div class="t">Дані</div>
+    <label><input type="checkbox" id="sPreload"> Завантажувати ціни одразу при запуску</label>
+    <p class="dim">Програма сама порахує всі вкладки у фоні, тому вони відкриватимуться вже з результатами. Ціни старші за 30 хвилин оновлюються, коли відкриваєш вкладку.</p>
     <label><input type="checkbox" id="sFeed"> Брати кількості лотів від інших гравців</label>
     <p class="dim">Коли хтось з Albion Data Client відкриває товар на ринку, ці лоти (ціни й кількості) приходять і сюди — так видно «в наявності N шт · від гравців» навіть у містах, де ти не був. Тільки читання, трафік мізерний (~100 КБ за хвилину). Дані старші за добу видаляються.</p>
     <p class="dim">Склад, ордери, журнал, мастерки й налаштування зберігаються тільки на цьому комп'ютері, у твоєму профілі Windows. Якщо програму скачає друг — у нього все буде своє.</p>
@@ -669,11 +673,14 @@ document.querySelector('header').addEventListener('change',updCap);
 // each tab keeps its own last message, so a result never shows up above another table
 const STATUS={}, GO={plan:'Скласти рейс',watch:'Перевірити зараз',vault:'Оцінити склад',orders:'Перевірити ордери',journal:'Показати журнал',trips:'Оновити підсумки',capital:'Порахувати',servers:'Дізнатися'};
 function showStatus(t){if(!$('go').disabled) say(...(STATUS[t]||[`Натисни «${GO[t]||'Знайти'}».`]))}
-// Premium changes the tax: a tab with results worked out for the other tax is worked out again as soon as it is seen
-const RAN={};
-function refreshTax(){
+// what each tab was worked out with; results for the other tax or with outdated prices are worked out again as soon as the tab is seen
+const RAN={}, RAN_AT={};
+function searched(c,[msg,err]){RAN[c.tab]=c.prem; RAN_AT[c.tab]=Date.now(); STATUS[c.tab]=err?[msg,1]:[msg+' Оновлено '+new Date().toLocaleTimeString(DATE_LOCALE)+'.']}
+function refreshTab(){
   const prem=$('prem').checked;
-  if($('go').disabled||RAN[tab]==null||RAN[tab]===prem||['watch','servers'].includes(tab)) return;
+  if($('go').disabled||RAN[tab]==null||['watch','servers'].includes(tab)) return;
+  const old=tab!=='plan'&&Date.now()-RAN_AT[tab]>KEEP.prices;
+  if(RAN[tab]===prem&&!old) return;
   if(tab==='plan'&&routesP.some(r=>r.cart.some(x=>x.done))){ RAN.plan=prem; return say('Частину рейсу вже куплено, тому список лишився як був. Натисни «Скласти рейс», щоб скласти новий.') }
   $('go').click();
 }
@@ -697,9 +704,10 @@ function showTab(t){
   const [title,sub]=TAB_INFO[t]; $('tabTitle').textContent=title; $('tabSub').textContent=sub;
   $('q').value='';
   $('go').textContent=GO[t]||'Знайти';
+  if(STATUS[t]) $('q').oninput(); // it could have been drawn while something was typed in the search box
   showStatus(t);
   $('go').hidden=SELF_RUN.includes(t); if(SELF_RUN.includes(t)&&!$('go').disabled) $('go').click();
-  refreshTax();
+  refreshTab();
   if(t==='capital') drawCapital(); // the graph can only be measured while visible
 }
 for(const t of document.querySelectorAll('.tabs')) t.onclick=e=>{const b=e.target.closest('[data-tab]'); if(b){showTab(b.dataset.tab);updCap()}};
@@ -726,7 +734,7 @@ async function get(url,maxAge){
 }
 async function fetchApi(url){
   for(let a=0;a<6;a++){
-    const w=last+800-Date.now(); if(w>0) await sleep(w); last=Date.now();
+    const w=last+800-Date.now(); last=Math.max(Date.now(),last+800); if(w>0) await sleep(w);
     let r; try{ r=await fetch(url) }catch(e){ await sleep(3000); continue }
     if(r.status===429){ say('API просить пригальмувати, чекаю '+(15*(a+1))+' с…'); await sleep(15000*(a+1)); continue }
     if(!r.ok) throw Error('HTTP '+r.status);
@@ -828,7 +836,7 @@ async function tradeDeals(c){
   const names=await items();
   const ids=Object.keys(names).filter(id=>c.cats.some(k=>CAT[k].re.test(id)&&!(k.startsWith('gear')&&SKIP.test(id))));
   const prices={};
-  for(const p of await fetchAll('prices',ids,'.json?locations='+cityList+'&qualities=1','Ціни',0,2)) (prices[p.item_id]??={})[p.city]=p;
+  for(const p of await fetchAll('prices',ids,'.json?locations='+cityList+'&qualities=1',note(c,'Ціни'),0,2)) (prices[p.item_id]??={})[p.city]=p;
   const tax=c.prem?0.04:0.08, fresh=d=>ageH(d)<=c.maxAge;
   const capOf=id=>{const w=weightOf(id);return w&&c.cap>0?Math.floor(c.cap/w):Infinity};
   const pairs=(id,hist)=>{
@@ -860,7 +868,7 @@ async function tradeDeals(c){
   const top=ids.map(id=>{const p=pairs(id).filter(d=>d.profit>0&&d.roi>=c.minRoi);
       return p.length?{id,score:Math.max(...p.map(d=>d.profit*Math.min(c.lim/d.cost,capOf(id))))}:null})
     .filter(Boolean).sort((x,y)=>y.score-x.score).slice(0,200).map(x=>x.id);
-  const hist=digestHistory(await fetchAll('history',top,'.json?locations='+cityList+'&qualities=1&time-scale=24','Обсяги продажів',1,2));
+  const hist=digestHistory(await fetchAll('history',top,'.json?locations='+cityList+'&qualities=1&time-scale=24',note(c,'Обсяги продажів'),1,2));
   const deals=[];
   for(const id of top){
     const H=hist[id]?.[1];
@@ -943,7 +951,7 @@ async function runCheap(c){
   if(!ids.length) throw Error('Немає предметів під ці фільтри');
   const tax=c.prem?0.04:0.08, fresh=d=>ageH(d)<=c.maxAge;
   const P={}; // id -> quality -> city -> row
-  for(const p of await fetchAll('prices',ids,'.json?locations='+cityList,`Ціни (${ids.length} речей)`,0,2))
+  for(const p of await fetchAll('prices',ids,'.json?locations='+cityList,note(c,`Ціни (${ids.length} речей)`),0,2))
     ((P[p.item_id]??={})[p.quality]??={})[p.city]=p;
   const build=(id,q,hist)=>{
     const rows=P[id]?.[q]; if(!rows) return [];
@@ -970,7 +978,7 @@ async function runCheap(c){
   for(const id in P) for(const q in P[id]) for(const d of build(id,q)) cand.push(d);
   cand.sort((a,b)=>b.best-a.best);
   const topIds=[...new Set(cand.map(d=>d.id))].slice(0,150);
-  const hist=digestHistory(await fetchAll('history',topIds,'.json?locations='+cityList+'&time-scale=24','Історія продажів',1,2),30);
+  const hist=digestHistory(await fetchAll('history',topIds,'.json?locations='+cityList+'&time-scale=24',note(c,'Історія продажів'),1,2),30);
   const res=[];
   for(const id of topIds) for(const q in P[id]) for(const d of build(id,q,hist)){
     if(d.fair&&d.price<d.fair*0.05) continue; // almost certainly a typo/bait listing or broken data
@@ -1012,7 +1020,7 @@ async function runBM(c){
   const locs=[...from,BM].map(encodeURIComponent).join(',');
   const tax=c.prem?0.04:0.08, fresh=d=>ageH(d)<=c.maxAge;
   const P={}; // id -> quality -> city -> row
-  for(const p of await fetchAll('prices',ids,'.json?locations='+locs,`Ціни (${ids.length} речей)`,0,2)) ((P[p.item_id]??={})[p.quality]??={})[p.city]=p;
+  for(const p of await fetchAll('prices',ids,'.json?locations='+locs,note(c,`Ціни (${ids.length} речей)`),0,2)) ((P[p.item_id]??={})[p.quality]??={})[p.city]=p;
   // how to buy: «одразу» = cheapest seller; «ордер» = own buy order 1 silver above the best one (+2.5 % setup fee, wait for sellers)
   // ordering is almost always cheaper than buying at once but slow, so «both» shows each way as its own row
   const HOWS=c.bmBuy==='order'?['order']:c.bmBuy==='both'?['fast','order']:['fast'];
@@ -1044,7 +1052,7 @@ async function runBM(c){
   for(const id in P) for(const q in P[id]) for(const h of HOWS){const d=build(id,q,null,h); if(d) cand.push(d)}
   cand.sort((a,b)=>b.profit-a.profit);
   const top=[...new Set(cand.map(d=>d.id))].slice(0,150);
-  const hist=top.length?digestHistory(await fetchAll('history',top,'.json?locations='+locs+'&time-scale=24','Продажі й тренди',1,2),7):{};
+  const hist=top.length?digestHistory(await fetchAll('history',top,'.json?locations='+locs+'&time-scale=24',note(c,'Продажі й тренди'),1,2),7):{};
   const res=[];
   for(const id of top) for(const q in P[id]) for(const h of HOWS){const d=build(id,q,hist,h); if(d){d.name=names[id];d.tier=tierOf(id);res.push(d)}}
   const {rows,hidden}=trusted(res,c.minTrust);
@@ -1290,8 +1298,8 @@ async function valueVault(c,only,quiet){
   const rows=Object.values(agg); if(!rows.length) throw Error('На вибраному складі нічого не знайдено');
   const ids=[...new Set(rows.map(r=>r.id))], locs=MARKETS.map(encodeURIComponent).join(',');
   const P={};
-  for(const p of await fetchAll('prices',ids,'.json?locations='+locs,quiet?null:`Ціни ${ids.length} твоїх речей`,0,2)) ((P[p.item_id]??={})[p.quality]??={})[p.city]=p;
-  const hist=digestHistory(await fetchAll('history',ids,'.json?locations='+locs+'&time-scale=24',quiet?null:'Обсяги продажів',1,2),14);
+  for(const p of await fetchAll('prices',ids,'.json?locations='+locs,quiet?null:note(c,`Ціни ${ids.length} твоїх речей`),0,2)) ((P[p.item_id]??={})[p.quality]??={})[p.city]=p;
+  const hist=digestHistory(await fetchAll('history',ids,'.json?locations='+locs+'&time-scale=24',quiet?null:note(c,'Обсяги продажів'),1,2),14);
   const tax=c.prem?0.04:0.08, fresh=d=>ageH(d)<=Math.max(c.maxAge,24);
   const sale=(id,city,q=1)=>{
     const r=P[id]?.[q]?.[city], H=hist[id]?.[q]?.[city], o={vol:H?.day};
@@ -1358,7 +1366,7 @@ async function runCraft(c){
   if(c.craftBank&&!Object.keys(bank).length) throw Error('Немає даних складу. Відкрий сундук банку в грі, коли Albion Helper запущений.');
   const all=[...new Set([...prods,...mats,...(c.salad?SALADS.map(x=>x[0]):[])])];
   const PQ={}; // id -> quality -> city -> row (all qualities: crafted gear can come out better than normal)
-  for(const p of await fetchAll('prices',all,'.json?locations='+cityList,`Ціни (${prods.length} рецептів, ${mats.length} матеріалів)`,0,2)) ((PQ[p.item_id]??={})[p.quality]??={})[p.city]=p;
+  for(const p of await fetchAll('prices',all,'.json?locations='+cityList,note(c,`Ціни (${prods.length} рецептів, ${mats.length} матеріалів)`),0,2)) ((PQ[p.item_id]??={})[p.quality]??={})[p.city]=p;
   const tax=c.prem?0.04:0.08, fresh=d=>ageH(d)<=c.maxAge;
   const focusOn=FOCUS_RRR[c.rrr]!=null;
   const matCache={};
@@ -1408,7 +1416,7 @@ async function runCraft(c){
   const inBank=id=>!c.craftBank||recipesOf(id).some(v=>v[2].some(([rid,n])=>(bank[rid]?.n||0)>=n));
   for(const id of prods){if(!inBank(id)) continue; const d=evalItem(id); if(d&&d.profit>0&&d.roi>=c.craftRoi) cand.push({id,score:d.profit*Math.min(c.lim/d.unitCost,50)})}
   const top=cand.sort((a,b)=>b.score-a.score).slice(0,200).map(x=>x.id);
-  const hist=digestHistory(await fetchAll('history',top,'.json?locations='+cityList+'&qualities=1&time-scale=24','Обсяги продажів',1,2));
+  const hist=digestHistory(await fetchAll('history',top,'.json?locations='+cityList+'&qualities=1&time-scale=24',note(c,'Обсяги продажів'),1,2));
   const res=[];
   for(const id of top){
     const H=hist[id]?.[1], d=evalItem(id,H); if(!d||d.profit<=0||d.roi<c.craftRoi) continue;
@@ -1466,8 +1474,8 @@ async function runOrders(c){
   if(!all.length) throw Error('Ордерів ще немає: відкрий у грі на ринку вкладку зі своїми ордерами.');
   const names=await items(), ids=[...new Set(all.map(o=>o.Item))];
   const P={};
-  for(const p of await fetchAll('prices',ids,'.json?locations='+MARKETS.map(encodeURIComponent).join(','),'Ціни конкурентів',0,2)) ((P[p.item_id]??={})[p.quality]??={})[p.city]=p;
-  const hist=digestHistory(await fetchAll('history',ids,'.json?locations='+MARKETS.map(encodeURIComponent).join(',')+'&time-scale=24','Обсяги продажів',1,2)), tax=taxOf(c), fresh=x=>ageH(x)<=Math.max(12,c.maxAge);
+  for(const p of await fetchAll('prices',ids,'.json?locations='+MARKETS.map(encodeURIComponent).join(','),note(c,'Ціни конкурентів'),0,2)) ((P[p.item_id]??={})[p.quality]??={})[p.city]=p;
+  const hist=digestHistory(await fetchAll('history',ids,'.json?locations='+MARKETS.map(encodeURIComponent).join(',')+'&time-scale=24',note(c,'Обсяги продажів'),1,2)), tax=taxOf(c), fresh=x=>ageH(x)<=Math.max(12,c.maxAge);
   resO=all.map(o=>{
     const r=P[o.Item]?.[o.Q]?.[o.city]||{}, d={...o,id:o.Item,name:names[o.Item]||o.Item,tier:tierOf(o.Item),q:o.Q};
     d.best=o.Buy?r.buy_price_max:r.sell_price_min; d.bestAge=ageH(o.Buy?r.buy_price_max_date:r.sell_price_min_date); d.live=r.live;
@@ -1531,16 +1539,18 @@ function renderJ(){
 head('headV',COLS_V,sortV,renderV); head('headK',COLS_K,sortK,renderK); head('headO',COLS_O,sortO,renderO); head('headP',COLS_P,sortP,renderP); head('headW',COLS_W,sortW,renderW); head('headB',COLS_B,sortB,renderB); renderW(); head('headJ',COLS_J,sortJ,renderJ);
 initChart(); initTrips(); initCapital(); initIndustry(); initMeld(); initServers(); initShare(); initPhone(); initMasteries(); if(tab==='capital') drawCapital();
 
+const RUN={trade:runTrade,plan:runPlan,bm:runBM,watch:runWatch,cheap:runCheap,vault:runVault,craft:runCraft,orders:runOrders,journal:runJournal,trips:runTrips,capital:runCapital,refine:runRefine,enchant:runEnchant,meld:runMeld,farm:runFarm,servers:runServers};
 $('go').onclick=async()=>{
   const c=cfg(); localStorage.setItem('ao_cfg',JSON.stringify(c));
   $('go').disabled=true; prog(0,1); RAN[c.tab]=c.prem;
-  try{ const msg=await ({trade:runTrade,plan:runPlan,bm:runBM,watch:runWatch,cheap:runCheap,vault:runVault,craft:runCraft,orders:runOrders,journal:runJournal,trips:runTrips,capital:runCapital,refine:runRefine,enchant:runEnchant,meld:runMeld,farm:runFarm,servers:runServers})[tab](c); prog(1,1); STATUS[c.tab]=[msg+' Оновлено '+new Date().toLocaleTimeString(DATE_LOCALE)+'.'] }
-  catch(e){ STATUS[c.tab]=['Помилка: '+e.message,1] }
+  try{ const msg=await RUN[c.tab](c); prog(1,1); searched(c,[msg]) }
+  catch(e){ searched(c,['Помилка: '+e.message,1]) }
   $('go').disabled=false; showStatus(tab); setTimeout(()=>{if(!$('go').disabled) prog(0,1)},500);
   if(tab!==c.tab&&SELF_RUN.includes(tab)) $('go').click(); // opened while another search was running
-  else refreshTax();
+  else refreshTab();
 };
-$('prem').addEventListener('change',()=>{updCap();refreshTax()});
+$('prem').addEventListener('change',()=>{updCap();refreshTab()});
 if(routesP.length) RAN.plan=$('prem').checked; // the plan kept from last time
 if(SELF_RUN.includes(tab)) $('go').click();
+initPreload();
 </script></body></html>

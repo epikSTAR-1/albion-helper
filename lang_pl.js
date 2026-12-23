@@ -637,4 +637,8 @@ window.DICT = {
 "{0}× релікти, по {1}": "{0}× relikty po {1}",
 "Частину рейсу вже куплено, тому список лишився як був.": "Część kursu jest już kupiona, więc lista pozostała bez zmian.",
 "Натисни {0}, щоб скласти новий.": "Naciśnij {0}, aby ułożyć nowy.",
+"Завантажую ціни: вкладка {0} з {1}": "Pobieram ceny: karta {0} z {1}",
+"Завантажувати ціни одразу при запуску": "Pobieraj ceny od razu po uruchomieniu",
+"Програма сама порахує всі вкладки у фоні, тому вони відкриватимуться вже з результатами.": "Program sam przeliczy wszystkie karty w tle, więc otworzą się już z wynikami.",
+"Ціни старші за {0} хвилин оновлюються, коли відкриваєш вкладку.": "Ceny starsze niż {0} minut odświeżają się, gdy otwierasz kartę.",
 };

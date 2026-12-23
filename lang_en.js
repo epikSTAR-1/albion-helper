@@ -647,4 +647,8 @@ window.DICT = {
 "{0}× релікти, по {1}": "{0}× relics at {1}",
 "Частину рейсу вже куплено, тому список лишився як був.": "Part of the trip is already bought, so the list stays as it was.",
 "Натисни {0}, щоб скласти новий.": "Press {0} to plan a new one.",
+"Завантажую ціни: вкладка {0} з {1}": "Loading prices: tab {0} of {1}",
+"Завантажувати ціни одразу при запуску": "Load prices right at start",
+"Програма сама порахує всі вкладки у фоні, тому вони відкриватимуться вже з результатами.": "The app works out all tabs in the background, so they open with results already there.",
+"Ціни старші за {0} хвилин оновлюються, коли відкриваєш вкладку.": "Prices older than {0} minutes are refreshed when you open a tab.",
 };

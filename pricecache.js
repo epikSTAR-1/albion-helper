@@ -57,7 +57,7 @@ function remember(kind, ids, q, places, rows, t) {
 
 /** Rows of the public API for the items; suffix is the query (locations, qualities, time-scale). No label = quiet background work. */
 async function fetchAll(kind, ids, suffix, label, from, total) {
-  const query = new URLSearchParams(suffix.slice(suffix.indexOf('?'))), places = query.get('locations').split(','), q = query.get('qualities') || 'all';
+  const background = label?.background, query = new URLSearchParams(suffix.slice(suffix.indexOf('?'))), places = query.get('locations').split(','), q = query.get('qualities') || 'all';
   await readBack(kind, ids, q);
   const missing = ids.filter(id => !remembered(kind, id, q, places));
   if (missing.length) {
@@ -65,10 +65,12 @@ async function fetchAll(kind, ids, suffix, label, from, total) {
     const ask = kind === 'prices' ? [...new Set([...PRICE_CITIES, ...places])] : places;
     const base = API + '/' + kind + '/', tail = suffix.replace(/locations=[^&]*/, 'locations=' + ask.map(encodeURIComponent).join(',')), parts = batches(missing, base, tail);
     for (let i = 0; i < parts.length; i++) {
-      if (label) { say(`${label}: пакет ${i + 1} з ${parts.length}…`); prog(from + i / parts.length, total) }
+      if (background) { await yieldTo(label); parts[i] = parts[i].filter(id => !remembered(kind, id, q, places)); if (!parts[i].length) continue }
+      else if (label) { say(`${label}: пакет ${i + 1} з ${parts.length}…`); prog(from + i / parts.length, total) }
       await remember(kind, parts[i], q, ask, await fetchApi(base + parts[i].map(encodeURIComponent).join(',') + tail), Date.now());
     }
   }
+  if (background) await yieldTo(label);
   const want = new Set(places), out = [];
   for (const id of new Set(ids)) for (const r of remembered(kind, id, q, places)?.rows ?? []) if (want.has(r.city ?? r.location) && (q === 'all' || String(r.quality) === q)) out.push({ ...r });
   return kind === 'prices' ? applyLive(out, ids, q === 'all' ? null : q) : out;

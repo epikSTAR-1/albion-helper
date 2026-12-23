@@ -637,4 +637,8 @@ window.DICT = {
 "{0}× релікти, по {1}": "{0}× relíquias a {1}",
 "Частину рейсу вже куплено, тому список лишився як був.": "Parte da viagem já foi comprada, então a lista ficou como estava.",
 "Натисни {0}, щоб скласти новий.": "Clique em {0} para planejar uma nova.",
+"Завантажую ціни: вкладка {0} з {1}": "Carregando preços: aba {0} de {1}",
+"Завантажувати ціни одразу при запуску": "Carregar preços ao iniciar",
+"Програма сама порахує всі вкладки у фоні, тому вони відкриватимуться вже з результатами.": "O programa calcula todas as abas em segundo plano, então elas já abrem com resultados.",
+"Ціни старші за {0} хвилин оновлюються, коли відкриваєш вкладку.": "Preços com mais de {0} minutos são atualizados quando você abre uma aba.",
 };
