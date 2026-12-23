@@ -670,16 +670,10 @@ function showFilters(){
   card.hidden=!any||off; $('filtBtn').hidden=!any||form; $('filtBtn').textContent=off?'Показати фільтри':'Сховати фільтри';
 }
 $('filtBtn').onclick=()=>{localStorage.setItem('ao_filters',localStorage.getItem('ao_filters')==='off'?'on':'off');showFilters()};
-// the help is open the first time a tab is visited and folds itself once the player searches or closes it
-const helpOf=t=>document.querySelector('#tab-'+t+' details.help');
-const helpSeen=()=>JSON.parse(localStorage.getItem('ao_help')||'[]');
-function showHelp(t){const h=helpOf(t); if(h&&!helpSeen().includes(t)) h.open=true}
-function foldHelp(t){const h=helpOf(t); if(h&&!helpSeen().includes(t)) h.open=false}
 for(const h of document.querySelectorAll('details.help')){
   const s=h.querySelector('summary'), text=document.createElement('div');
   while(s.nextSibling) text.append(s.nextSibling);
   text.innerHTML='<p>'+text.innerHTML.replace(/([.!?]) <b>/g,'$1</p><p><b>')+'</p>'; h.append(text); // every term on its own line
-  h.addEventListener('toggle',()=>{const t=h.parentNode.id.slice(4),seen=helpSeen(); if(!h.open&&!seen.includes(t)) localStorage.setItem('ao_help',JSON.stringify([...seen,t]))});
 }
 function showTab(t){
   tab=t;
@@ -687,7 +681,7 @@ function showTab(t){
   document.querySelectorAll('[data-for]').forEach(e=>e.hidden=!e.dataset.for.split(' ').includes(t));
   for(const s of document.querySelectorAll('section[id^=tab-]')) s.hidden=s.id!=='tab-'+t;
   for(const e of document.querySelectorAll('#hdr .actions,#bar')) e.hidden=t==='settings';
-  showFilters(); showHelp(t);
+  showFilters();
   const [title,sub]=TAB_INFO[t]; $('tabTitle').textContent=title; $('tabSub').textContent=sub;
   $('q').value='';
   $('go').textContent=GO[t]||'Знайти';
@@ -1534,7 +1528,7 @@ head('headV',COLS_V,sortV,renderV); head('headK',COLS_K,sortK,renderK); head('he
 initChart(); initTrips(); initCapital(); initIndustry(); initMeld(); initServers(); initShare(); initPhone(); initMasteries(); if(tab==='capital') drawCapital();
 
 $('go').onclick=async()=>{
-  const c=cfg(); localStorage.setItem('ao_cfg',JSON.stringify(c)); foldHelp(c.tab);
+  const c=cfg(); localStorage.setItem('ao_cfg',JSON.stringify(c));
   $('go').disabled=true; prog(0,1);
   try{ const msg=await ({trade:runTrade,plan:runPlan,bm:runBM,watch:runWatch,cheap:runCheap,vault:runVault,craft:runCraft,orders:runOrders,journal:runJournal,trips:runTrips,capital:runCapital,refine:runRefine,enchant:runEnchant,meld:runMeld,farm:runFarm,servers:runServers})[tab](c); prog(1,1); STATUS[c.tab]=[msg+' Оновлено '+new Date().toLocaleTimeString(DATE_LOCALE)+'.'] }
   catch(e){ STATUS[c.tab]=['Помилка: '+e.message,1] }
