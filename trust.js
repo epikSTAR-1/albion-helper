@@ -48,8 +48,8 @@ function rate(d, facts) {
   return d;
 }
 const trustCell = d => {
-  const icon = d.trust >= TRUST_GOOD ? '🟢' : d.trust >= TRUST_OK ? '🟡' : '🔴';
-  return `<td title="Надійність: ${d.trust} зі 100\n${d.trustWhy.join('\n') || '+ свіжі ціни, товар добре продається'}" style="cursor:help">${icon} ${d.trust}</td>`;
+  const [cls, word] = d.trust >= TRUST_GOOD ? ['good', 'надійна'] : d.trust >= TRUST_OK ? ['warn', 'середня'] : ['bad', 'ризик'];
+  return `<td title="Надійність: ${d.trust} зі 100\n${d.trustWhy.join('\n') || '+ свіжі ціни, товар добре продається'}" style="cursor:help"><span class="pill ${cls}">${d.trust}</span><br><span class="tag ${cls}">${word}</span></td>`;
 };
 
 /** Keeps rows above the chosen level; tells how many different items were left out completely. */

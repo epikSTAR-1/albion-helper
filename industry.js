@@ -162,18 +162,18 @@ async function runRefine(c) {
   const win = rows.filter(d => d.profit > 0).length;
   return `Готово: ${win} вигідних з ${prods.length} видів рафінату.` + hiddenTxt(hidden);
 }
-const COLS_F = [['name', 'Предмет', 'l'], ['tier', 'Тір'], ['at', 'Рафінувати в', 'l'], ['from', 'Купувати в', 'l'], ['cost', 'Собівартість/шт'], ['city', 'Продати в', 'l'], ['net', 'Отримаєш за шт'], ['profit', 'Прибуток/шт'], ['roi', 'ROI %'],
-  ['spf', 'Срібла за 1 фокус'], ['rawDiff', 'Якщо сировина вже твоя', 'l'], ['vol', 'Продажів/день'], ['trust', 'Надійність'], ['qty', 'Рафінувати шт'], ['exp', 'Прибуток']];
+const COLS_F = [['name', 'Предмет', 'l'], ['tier', 'Тір'], ['exp', 'Прибуток'], ['at', 'Рафінувати в', 'l'], ['from', 'Купувати в', 'l'], ['cost', 'Собівартість/шт'], ['city', 'Продати в', 'l'], ['net', 'Отримаєш за шт'], ['profit', 'Прибуток/шт'], ['roi', 'Прибуток %'],
+  ['spf', 'Срібла за 1 фокус'], ['rawDiff', 'Якщо сировина вже твоя', 'l'], ['vol', 'Продажів/день'], ['trust', 'Надійність'], ['qty', 'Рафінувати шт']];
 function renderF() {
   $('rowsF').innerHTML = sorted(resF, sortF).map(d => `<tr>
-    ${nameCell(d)}<td>${d.tier}</td>
+    ${nameCell(d)}<td>${d.tier}</td><td class="${goodBad(d.exp)}"><b>${plus(d.exp)}</b></td>
     <td class="l">${d.at}<br><span class="tag ${d.bonus ? 'good' : ''}">повернення ${(d.ret * 100).toFixed(1)} %</span></td>
     <td class="l" title="${d.buy.replace(/"/g, '&quot;')}" style="cursor:help">${d.from}<br><span class="tag">наведи — що і почім</span>${d.alt ? ALT_TAG : ''}</td>
     <td>${fmt(d.cost)}</td><td class="l">${d.city}</td><td>${fmt(d.net)}<br><span class="tag">${howTxt(d.how)}</span></td>
     <td class="${goodBad(d.profit)}">${plus(d.profit)}</td><td class="${d.roi > 0 ? roiCls(d.roi) : 'bad'}">${Math.round(d.roi)}</td>
     <td class="${d.spf > 0 ? 'good' : 'dim'}">${d.spf == null ? '—' : d.spf.toFixed(1)}<br><span class="tag">фокусу на шт: ${fmt(d.focus)}</span></td>
     <td class="l ${d.rawDiff == null ? 'dim' : d.rawDiff > 3 ? 'good' : 'warn'}">${d.rawDiff == null ? '—' : `${d.rawDiff > 3 ? 'рафінуй' : 'продай сировиною'}<br><span class="tag" title="Скільки приносить одна одиниця сировини: якщо рафінувати й якщо продати як є (${d.rawCity})">${fmt(d.perRaw)} проти ${fmt(d.rawNet)} за шт</span>`}</td>
-    <td class="${d.vol < 3 ? 'warn' : ''}">${volTxt(d.vol)}</td>${trustCell(d)}<td>${fmt(d.qty)}</td><td class="${goodBad(d.exp)}"><b>${plus(d.exp)}</b></td></tr>`).join('');
+    <td class="${d.vol < 3 ? 'warn' : ''}">${volTxt(d.vol)}</td>${trustCell(d)}<td>${fmt(d.qty)}</td></tr>`).join('');
   markSort('headF', sortF);
 }
 
@@ -236,16 +236,16 @@ async function runEnchant(c) {
   resE = rows; renderE();
   return `Готово: ${rows.length} вигідних зачарувань серед ${bases.length} речей.` + hiddenTxt(hidden);
 }
-const COLS_E = [['name', 'Предмет', 'l'], ['q', 'Якість', 'l'], ['from', 'Зачарувати', 'l'], ['buyCity', 'Купити річ', 'l'], ['stoneCost', 'Руни, душі, релікти'], ['cost', 'Витратиш'], ['city', 'Продати в', 'l'], ['net', 'Отримаєш'], ['profit', 'Прибуток/шт'], ['roi', 'ROI %'], ['vol', 'Продажів/день'], ['trust', 'Надійність'], ['qty', 'Робити шт'], ['exp', 'Прибуток']];
+const COLS_E = [['name', 'Предмет', 'l'], ['q', 'Якість', 'l'], ['from', 'Зачарувати', 'l'], ['exp', 'Прибуток'], ['buyCity', 'Купити річ', 'l'], ['stoneCost', 'Руни, душі, релікти'], ['cost', 'Витратиш'], ['city', 'Продати в', 'l'], ['net', 'Отримаєш'], ['profit', 'Прибуток/шт'], ['roi', 'Прибуток %'], ['vol', 'Продажів/день'], ['trust', 'Надійність'], ['qty', 'Робити шт']];
 function renderE() {
   $('rowsE').innerHTML = sorted(resE, sortE).map(d => `<tr>
-    ${nameCell(d)}<td class="l">${QUAL[d.q]}</td><td class="l"><b>.${d.from} → .${d.to}</b></td>
+    ${nameCell(d)}<td class="l">${QUAL[d.q]}</td><td class="l"><b>.${d.from} → .${d.to}</b></td><td class="good"><b>${plus(d.exp)}</b></td>
     <td class="l">${d.buyCity}<br><span class="tag">по ${fmt(d.b.p)}</span></td>
     <td title="${d.mats.map(m => `${m.n}× ${NAMES[m.id] || m.id} — ${m.city}, по ${fmt(m.p)}`).join('\n').replace(/"/g, '&quot;')}" style="cursor:help">${fmt(d.stoneCost)}<br><span class="tag">наведи — що і почім</span></td>
     <td>${fmt(d.cost)}${d.ready ? `<br><span class="tag warn" title="Готову річ можна купити дешевше, ніж зачарувати самому">готова дешевша: ${fmt(d.ready.p)}</span>` : ''}</td>
     <td class="l">${d.city}${d.city === BM ? '<br><span class="tag bad">через червону зону</span>' : ''}</td><td>${fmt(d.net)}<br><span class="tag">${howTxt(d.sale.how)}</span></td>
     <td class="good">${plus(d.profit)}</td><td class="${roiCls(d.roi)}">${Math.round(d.roi)}</td>
-    <td class="${d.vol == null || d.vol < 1 ? 'warn' : ''}">${volTxt(d.vol)}</td>${trustCell(d)}<td>${fmt(d.qty)}</td><td class="good"><b>${plus(d.exp)}</b></td></tr>`).join('');
+    <td class="${d.vol == null || d.vol < 1 ? 'warn' : ''}">${volTxt(d.vol)}</td>${trustCell(d)}<td>${fmt(d.qty)}</td></tr>`).join('');
   markSort('headE', sortE);
 }
 
@@ -302,14 +302,14 @@ async function runFarm(c) {
   const top = [...rows].sort((a, b) => b.day - a.day)[0];
   return (top ? `Найвигідніше: ${top.name} — ${fmt(top.day)} срібла на день.` : 'Свіжих цін замало — збільш «Ціни не старші».') + hiddenTxt(hidden);
 }
-const COLS_L = [['name', 'Що отримаєш', 'l'], ['kind', 'Ділянка', 'l'], ['act', 'Що робити', 'l'], ['days', 'Днів'], ['spend', 'Витрати за цикл'], ['income', 'Виручка за цикл'], ['made', 'Штук на день'], ['city', 'Продати в', 'l'], ['vol', 'Продажів/день'], ['cities', '+10 % у містах', 'l'], ['spf', 'Срібла за 1 фокус'], ['trust', 'Надійність'], ['day', 'Срібла на день']];
+const COLS_L = [['name', 'Що отримаєш', 'l'], ['day', 'Срібла на день'], ['kind', 'Ділянка', 'l'], ['act', 'Що робити', 'l'], ['days', 'Днів'], ['spend', 'Витрати за цикл'], ['income', 'Виручка за цикл'], ['made', 'Штук на день'], ['city', 'Продати в', 'l'], ['vol', 'Продажів/день'], ['cities', '+10 % у містах', 'l'], ['spf', 'Срібла за 1 фокус'], ['trust', 'Надійність']];
 function renderL() {
   $('rowsL').innerHTML = sorted(resL, sortL).map(d => `<tr>
-    ${nameCell(d)}<td class="l">${d.kind}</td><td class="l" title="${d.note.replace(/"/g, '&quot;')}" style="cursor:help">${d.act}<br><span class="tag">наведи — що купити</span></td><td>${d.days}</td>
+    ${nameCell(d)}<td class="${goodBad(d.day)}"><b>${plus(d.day)}</b></td><td class="l">${d.kind}</td><td class="l" title="${d.note.replace(/"/g, '&quot;')}" style="cursor:help">${d.act}<br><span class="tag">наведи — що купити</span></td><td>${d.days}</td>
     <td>${fmt(d.spend)}${d.once ? `<br><span class="tag" title="Дорослі тварини купуються один раз">+ ${fmt(d.once)} один раз</span>` : ''}</td><td>${fmt(d.income)}</td>
     <td class="${d.vol != null && d.made > d.vol * 0.25 ? 'warn' : ''}">${d.made < 10 ? d.made.toFixed(1) : fmt(d.made)}</td><td class="l">${d.city}<br><span class="tag">${howTxt(d.how)}</span></td>
     <td class="${d.vol == null || d.vol < 3 ? 'warn' : ''}">${volTxt(d.vol)}</td><td class="l ${d.bonus ? 'good' : 'dim'}">${d.cities.join(', ') || '—'}</td>
-    <td class="${d.spf > 0 ? 'good' : 'dim'}">${d.spf == null ? '—' : d.spf.toFixed(1)}</td>${trustCell(d)}<td class="${goodBad(d.day)}"><b>${plus(d.day)}</b></td></tr>`).join('');
+    <td class="${d.spf > 0 ? 'good' : 'dim'}">${d.spf == null ? '—' : d.spf.toFixed(1)}</td>${trustCell(d)}</tr>`).join('');
   markSort('headL', sortL);
 }
 

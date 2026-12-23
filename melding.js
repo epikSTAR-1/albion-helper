@@ -70,16 +70,16 @@ async function runMeld(c) {
   resM = rows; renderM();
   return `Вигідних варіантів: ${rows.filter(d => d.profit > 0).length} з ${res.length}.` + hiddenTxt(hidden);
 }
-const COLS_M = [['name', 'Уламки', 'l'], ['tier', 'Тір'], ['cls', 'Клас', 'l'], ['cost', 'Одна спроба коштує'], ['avg', 'У середньому отримаєш'], ['profit', 'Прибуток за спробу'], ['roi', 'ROI %'], ['one', 'Шанс окупити одну'], ['top', 'Найдорожчий', 'l'], ['vol', 'Продажів/день'], ['trust', 'Надійність'], ['qty', 'Спроб'], ['many', 'Шанс бути в плюсі'], ['exp', 'Прибуток']];
+const COLS_M = [['name', 'Уламки', 'l'], ['tier', 'Тір'], ['cls', 'Клас', 'l'], ['exp', 'Прибуток'], ['cost', 'Одна спроба коштує'], ['avg', 'У середньому отримаєш'], ['profit', 'Прибуток за спробу'], ['roi', 'Прибуток %'], ['one', 'Шанс окупити одну'], ['top', 'Найдорожчий', 'l'], ['vol', 'Продажів/день'], ['trust', 'Надійність'], ['qty', 'Спроб'], ['many', 'Шанс бути в плюсі']];
 function renderM() {
   const pct = v => `${Math.round(v * 100)} %`, cls = v => v >= 0.7 ? 'good' : v >= 0.45 ? 'warn' : 'bad';
   $('rowsM').innerHTML = sorted(resM, sortM).map(d => `<tr>
-    ${nameCell(d)}<td>${d.tier}</td><td class="l" style="white-space:nowrap">${d.cls}<br><span class="tag">артефактів: ${d.list.length}</span></td>
+    ${nameCell(d)}<td>${d.tier}</td><td class="l" style="white-space:nowrap">${d.cls}<br><span class="tag">артефактів: ${d.list.length}</span></td><td class="${goodBad(d.exp)}"><b>${plus(d.exp)}</b></td>
     <td>${fmt(d.cost)}<br><span class="tag">${d.from ? `переробити з ${d.from}` : `${d.buyCity}, по ${fmt(d.each)}`}</span></td>
     <td title="${d.list.map(x => `${x.name}: ${x.net ? `${fmt(x.net)} (${x.city})` : 'немає ні ціни, ні продажів'}`).join('\n').replace(/"/g, '&quot;')}" style="cursor:help">${fmt(d.avg)}<br><span class="tag ${d.none ? 'warn' : ''}">${d.none ? `без ціни: ${d.none}` : 'наведи — усі артефакти'}</span></td>
     <td class="${goodBad(d.profit)}">${plus(d.profit)}</td><td class="${d.roi > 0 ? roiCls(d.roi) : 'bad'}">${Math.round(d.roi)}</td><td class="${cls(d.one)}">${pct(d.one)}</td>
     <td class="l">${d.top.name}<br><span class="tag">${fmt(d.top.net)} · ${d.top.city}</span></td>
-    <td class="${d.vol < 3 ? 'warn' : ''}">${volTxt(d.vol)}</td>${trustCell(d)}<td>${fmt(d.qty)}</td><td class="${cls(d.many)}">${pct(d.many)}</td><td class="${goodBad(d.exp)}"><b>${plus(d.exp)}</b></td></tr>`).join('');
+    <td class="${d.vol < 3 ? 'warn' : ''}">${volTxt(d.vol)}</td>${trustCell(d)}<td>${fmt(d.qty)}</td><td class="${cls(d.many)}">${pct(d.many)}</td></tr>`).join('');
   markSort('headM', sortM);
 }
 function initMeld() { head('headM', COLS_M, sortM, renderM) }
