@@ -5,6 +5,8 @@ It compares market prices and shows what to haul, flip or craft, and how much yo
 
 **[⬇ Download the latest version](https://github.com/epikSTAR-1/albion-helper/releases/latest)** · [Video, 20 seconds](https://youtube.com/shorts/330K6yMPIeg) · [Українською ↓](#українською)
 
+> This page is the only official download. Albion Helper has no radar, no bot and no overlay; "Albion helper" projects that promise those are cheats and have nothing to do with it.
+
 ![Transport tab: what to buy in one city and sell in another](docs/transport.png)
 
 ## What it does
