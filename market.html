@@ -111,7 +111,7 @@ th{top:0}
 tr.leg td{background:#2b2517!important;color:var(--gold2);font-weight:600}
 tr.done td{opacity:.45}
 @media (max-width:1950px){:is(#tab-craft,#tab-refine,#tab-enchant,#tab-meld,#tab-farm) .n{white-space:normal;min-width:110px;max-width:200px;overflow-wrap:anywhere}#tab-refine td.l:not(:first-child),#tab-meld td.l:not(:first-child){white-space:normal;max-width:130px}}
-@media (max-width:1750px){:is(#tab-craft,#tab-refine,#tab-enchant,#tab-meld,#tab-farm) .n{max-width:146px}:is(th,td):not(.l)+:is(th,td).l{padding-left:10px!important}}
+@media (max-width:1750px){#tab-enchant td:nth-child(n+7){white-space:normal}:is(#tab-craft,#tab-refine,#tab-enchant,#tab-meld,#tab-farm) .n{max-width:146px}:is(th,td):not(.l)+:is(th,td).l{padding-left:10px!important}}
 .tabs .ic{line-height:1}
 td.wrap{white-space:normal;min-width:190px;max-width:320px}
 td input[type=checkbox],.topbar input{accent-color:var(--gold);width:16px;height:16px;cursor:pointer}
@@ -310,6 +310,9 @@ td input[type=checkbox],.topbar input{accent-color:var(--gold);width:16px;height
     <div class="grp" data-for="enchant"><div class="gt">Тір речі</div><div class="gc"><span class="chips" id="enTiers"></span></div></div>
     <div class="grp" data-for="enchant"><div class="gt">Зачарувати до</div><div class="gc"><span class="chips" id="enTo"></span></div></div>
     <div class="grp" data-for="enchant"><div class="gt">Що зачаровувати</div><div class="gc"><span class="chips" id="enKinds"></span></div></div>
+    <div class="grp" data-for="enchant"><div class="gt">Де купувати</div><div class="gc">
+      <select id="enBuy" title="Річ і руни, душі чи релікти до неї"><option value="one">усе в одному місті</option><option value="any">де найдешевше, хоч у різних містах</option></select>
+    </div></div>
     <div class="grp" data-for="enchant"><div class="gt">Куди продати</div><div class="gc">
       <select id="enSell"><option value="royal">королівські міста</option><option value="bm">Чорний ринок</option><option value="all">де вигідніше</option></select>
       <label>Мін. прибуток % <input type="number" id="enRoi" value="10" style="width:64px"></label>
@@ -369,7 +372,7 @@ for(const n of ['vaults','live','orders','journal','destiny']) document.write(`<
 </section>
 
 <section id="tab-enchant" hidden>
-<details class="help"><summary>Як це працює</summary>Купуєш річ без зачарування (або з нижчим), додаєш <b>руни</b> (до .1), <b>душі</b> (до .2) чи <b>релікти</b> (до .3) того ж тіру й продаєш дорожче. Каменів треба: шолом, взуття, плащ, офхенд — 96, броня й сумка — 192, одноручна зброя — 288, дворучна — 384 на кожен крок. Програма сама вибирає, з якого рівня почати найдешевше. Якість речі не змінюється. <b>Готова дешевша</b> — таку саму річ уже продають дешевше, ніж коштує зробити самому: просто купи її. Чорний ринок стоїть у Caerleon, дорога туди через червоні зони.</details>
+<details class="help"><summary>Як це працює</summary>Купуєш річ без зачарування (або з нижчим), додаєш <b>руни</b> (до .1), <b>душі</b> (до .2) чи <b>релікти</b> (до .3) того ж тіру й продаєш дорожче. Каменів треба: шолом, взуття, плащ, офхенд — 96, броня й сумка — 192, одноручна зброя — 288, дворучна — 384 на кожен крок. Програма сама вибирає, з якого рівня почати найдешевше. Якість речі не змінюється. <b>Де купувати</b> — зазвичай річ і все до неї береться в одному місті, щоб не їздити по руни. Можна вибрати місто, де ти зараз, або найдешевші ціни в різних містах. <b>Готова дешевша</b> — таку саму річ уже продають дешевше, ніж коштує зробити самому: просто купи її. Чорний ринок стоїть у Caerleon, дорога туди через червоні зони.</details>
 <table><thead><tr id="headE"></tr></thead><tbody id="rowsE"></tbody></table>
 <div class="empty">Тут з'являться результати — налаштуй фільтри і натисни кнопку.</div>
 </section>
@@ -609,10 +612,10 @@ $('bagQ').innerHTML=Object.entries(QUAL).map(([v,n])=>`<option value="${v}">${n}
 $('pie').innerHTML=PIES.map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
 const checked=el=>[...document.querySelectorAll('#'+el+' input:checked')].map(x=>x.value);
 const setChecked=(el,vals)=>document.querySelectorAll('#'+el+' input').forEach(x=>x.checked=vals.includes(x.value));
-for(const s of ['planFrom','planTo','rfCity']) $(s).innerHTML+=CITIES.map(x=>`<option>${x}</option>`).join('');
+for(const s of ['planFrom','planTo','rfCity','enBuy']) $(s).innerHTML+=CITIES.map(x=>`<option>${x}</option>`).join('');
 $('farmCity').innerHTML+=[...CITIES,'Caerleon','Brecilien'].map(x=>`<option>${x}</option>`).join('');
 const BOOLS=['roundTrip','rfFocus'];
-const FIELDS=['minTrust','legMin','planSort','bmFrom','bmBuy','bmRoi','planFrom','planTo','budget','maxAge','minRoi','mode','bag','bagQ','charKg','mount','mountKg','pie','minDisc','vaultLoc','minVal','rrr','fee','craftRoi','salad','craftBank','rfCity','rfRoi','enSell','enRoi','farmCity','farmPlots'];
+const FIELDS=['minTrust','legMin','planSort','bmFrom','bmBuy','bmRoi','planFrom','planTo','budget','maxAge','minRoi','mode','bag','bagQ','charKg','mount','mountKg','pie','minDisc','vaultLoc','minVal','rrr','fee','craftRoi','salad','craftBank','rfCity','rfRoi','enBuy','enSell','enRoi','farmCity','farmPlots'];
 const CHIPS=['mlTiers','mlKinds','enTiers','enTo','enKinds','cats','tiers','enchs','kinds','bmKinds','bmTiers','bmEnchs','craftCats','craftTiers','craftEnchs'];
 let tab='trade';
 const SELF_RUN=['journal','trips']; // instant, from this computer's own files: shown at once, no button

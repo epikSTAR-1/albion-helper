@@ -191,11 +191,12 @@ async function runEnchant(c) {
   const stones = c.enTiers.flatMap(t => ENCHANT_STONES.map(s => `T${t}_${s}`));
   const S = await priceBook(stones, CITIES, '&qualities=1', 'Ціни рун, душ і реліктів', 0, 3);
   const P = await priceBook(ids, [...new Set([...CITIES, ...sellAt])], '', `Ціни (${ids.length} речей)`, 1, 3);
-  const stone = {};
-  for (const s of stones) stone[s] = cheapest(S[s]?.[1], CITIES, fresh);
+  // where to shop: everything in one city (no detour for the runes), in the chosen city, or wherever it is cheapest
+  const shops = (c.enBuy === 'any' ? [CITIES] : (CITIES.includes(c.enBuy) ? [c.enBuy] : CITIES).map(city => [city]))
+    .map(places => ({ places, stone: Object.fromEntries(stones.map(s => [s, cheapest(S[s]?.[1], places, fresh)])) }));
 
-  const build = (base, q, from, to, hist) => {
-    const b = cheapest(P[lv(base, from)]?.[q], CITIES, fresh);
+  const shopIn = ({ places, stone }, base, q, from, to) => {
+    const b = cheapest(P[lv(base, from)]?.[q], places, fresh);
     if (!b) return null;
     const n = ENCHANT_COUNT[slotOf(base)], mats = [];
     for (let e = from; e < to; e++) {
@@ -203,8 +204,13 @@ async function runEnchant(c) {
       if (!m) return null;
       mats.push({ id, n, ...m });
     }
-    const stoneCost = mats.reduce((s, m) => s + m.n * m.p, 0), cost = b.p + stoneCost, id = lv(base, to);
-    if (cost > c.lim) return null;
+    const stoneCost = mats.reduce((s, m) => s + m.n * m.p, 0);
+    return { b, mats, stoneCost, cost: b.p + stoneCost };
+  };
+  const build = (base, q, from, to, hist) => {
+    const buy = shops.map(s => shopIn(s, base, q, from, to)).filter(Boolean).sort((x, y) => x.cost - y.cost)[0], id = lv(base, to);
+    if (!buy || buy.cost > c.lim) return null;
+    const { b, mats, stoneCost, cost } = buy;
     const s = bestSale(P[id]?.[q], hist?.[id]?.[q], sellAt.filter(x => x !== BM), tax, fresh), bm = sellAt.includes(BM) ? P[id]?.[q]?.[BM] : null;
     // the Black Market only buys at once
     const black = bm?.buy_price_max && fresh(bm.buy_price_max_date) ? { city: BM, best: bm.buy_price_max * (1 - tax), price: bm.buy_price_max, how: 'fs', age: ageH(bm.buy_price_max_date), vol: hist?.[id]?.[q]?.[BM]?.day, avg: hist?.[id]?.[q]?.[BM]?.avg } : null;
@@ -236,12 +242,13 @@ async function runEnchant(c) {
   resE = rows; renderE();
   return `Готово: ${rows.length} вигідних зачарувань серед ${bases.length} речей.` + hiddenTxt(hidden);
 }
+const STONE_NAME = { RUNE: 'руни', SOUL: 'душі', RELIC: 'релікти' };
 const COLS_E = [['name', 'Предмет', 'l'], ['q', 'Якість', 'l'], ['from', 'Зачарувати', 'l'], ['exp', 'Прибуток'], ['buyCity', 'Купити річ', 'l'], ['stoneCost', 'Руни, душі, релікти'], ['cost', 'Витратиш'], ['city', 'Продати в', 'l'], ['net', 'Отримаєш'], ['profit', 'Прибуток/шт'], ['roi', 'Прибуток %'], ['vol', 'Продажів/день'], ['trust', 'Надійність'], ['qty', 'Робити шт']];
 function renderE() {
   $('rowsE').innerHTML = sorted(resE, sortE).map(d => `<tr>
     ${nameCell(d)}<td class="l">${QUAL[d.q]}</td><td class="l"><b>.${d.from} → .${d.to}</b></td><td class="good"><b>${plus(d.exp)}</b></td>
     <td class="l">${d.buyCity}<br><span class="tag">по ${fmt(d.b.p)}</span></td>
-    <td title="${d.mats.map(m => `${m.n}× ${NAMES[m.id] || m.id} — ${m.city}, по ${fmt(m.p)}`).join('\n').replace(/"/g, '&quot;')}" style="cursor:help">${fmt(d.stoneCost)}<br><span class="tag">наведи — що і почім</span></td>
+    <td title="${d.mats.map(m => `${m.n}× ${NAMES[m.id] || m.id} — ${m.city}, по ${fmt(m.p)}`).join('\n').replace(/"/g, '&quot;')}" style="cursor:help">${fmt(d.stoneCost)}${d.mats.map(m => `<br><span class="tag">${m.n}× ${STONE_NAME[m.id.slice(3)]}, по ${fmt(m.p)}</span>${m.city === d.b.city ? '' : `<span class="tag warn"> · ${m.city}</span>`}`).join('')}</td>
     <td>${fmt(d.cost)}${d.ready ? `<br><span class="tag warn" title="Готову річ можна купити дешевше, ніж зачарувати самому">готова дешевша: ${fmt(d.ready.p)}</span>` : ''}</td>
     <td class="l">${d.city}${d.city === BM ? '<br><span class="tag bad">через червону зону</span>' : ''}</td><td>${fmt(d.net)}<br><span class="tag">${howTxt(d.sale.how)}</span></td>
     <td class="good">${plus(d.profit)}</td><td class="${roiCls(d.roi)}">${Math.round(d.roi)}</td>

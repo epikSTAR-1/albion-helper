@@ -636,4 +636,13 @@ window.DICT = {
 "Скільки штук на день купують у місті, де продаєш": "How many a day are bought in the city where you sell",
 "Скільки срібла додає кожна витрачена одиниця фокусу": "How much silver each spent point of focus adds",
 "Тір і зачарування: {0} — це {1} із зачаруванням .{2}": "Tier and enchantment: {0} means {1} with enchantment .{2}",
+"Де купувати": "Where to buy",
+"усе в одному місті": "everything in one city",
+"де найдешевше, хоч у різних містах": "cheapest, even in different cities",
+"Річ і руни, душі чи релікти до неї": "The item and the runes, souls or relics for it",
+"— зазвичай річ і все до неї береться в одному місті, щоб не їздити по руни.": "— by default the item and everything for it come from one city, so there is no detour for runes.",
+"Можна вибрати місто, де ти зараз, або найдешевші ціни в різних містах.": "You can choose the city you are in, or the cheapest prices across cities.",
+"{0}× руни, по {1}": "{0}× runes at {1}",
+"{0}× душі, по {1}": "{0}× souls at {1}",
+"{0}× релікти, по {1}": "{0}× relics at {1}",
 };

@@ -626,4 +626,13 @@ window.DICT = {
 "Скільки штук на день купують у місті, де продаєш": "Quantas unidades por dia são compradas na cidade onde você vende",
 "Скільки срібла додає кожна витрачена одиниця фокусу": "Quanta prata cada ponto de foco gasto acrescenta",
 "Тір і зачарування: {0} — це {1} із зачаруванням .{2}": "Tier e encantamento: {0} é {1} com encantamento .{2}",
+"Де купувати": "Onde comprar",
+"усе в одному місті": "tudo em uma cidade",
+"де найдешевше, хоч у різних містах": "mais barato, mesmo em cidades diferentes",
+"Річ і руни, душі чи релікти до неї": "O item e as runas, almas ou relíquias para ele",
+"— зазвичай річ і все до неї береться в одному місті, щоб не їздити по руни.": "— por padrão o item e tudo para ele são comprados em uma cidade, sem viajar atrás de runas.",
+"Можна вибрати місто, де ти зараз, або найдешевші ціни в різних містах.": "Você pode escolher a cidade onde está ou os preços mais baixos em várias cidades.",
+"{0}× руни, по {1}": "{0}× runas a {1}",
+"{0}× душі, по {1}": "{0}× almas a {1}",
+"{0}× релікти, по {1}": "{0}× relíquias a {1}",
 };
