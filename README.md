@@ -12,13 +12,13 @@ It compares market prices and shows what to haul, flip or craft, and how much yo
 - **Transport / Trip:** what to buy in one city and sell in another. Takes your budget, bag, mount and pie into account.
 - **Round trip:** goods for the way there and for the way back, with silver per hour and a shopping checklist.
 - **My trips:** what the plan promised and what really came out.
-- **Reliability score:** every deal is marked 🟢🟡🔴 by price age, sales volume and distance from the usual price, with the reasons on hover.
+- **Reliability score:** every deal is marked reliable, medium or risky by price age, sales volume and distance from the usual price, with the reasons on hover.
 - **Price chart:** four weeks of real sale prices in every city, and the weekdays when the item is usually dearer.
 - **Black Market:** what to buy in the cities and sell in Caerleon, with a two-week price trend.
 - **Crafting:** what is profitable to craft, including quality, focus and your masteries. Tells whether a salad pays off, and what you can make from your own bank.
 - **Refining:** what to refine and in which city, with or without focus, or whether to sell the raw material as it is.
 - **Artifacts:** whether melding 50 fragments into a random artifact pays off, with the real odds.
-- **Enchanting:** buy a plain item, add runes, souls or relics, sell it for more.
+- **Enchanting:** buy a plain item, add runes, souls or relics, sell it for more. Finds the city where you can buy all of it at once.
 - **Island:** what to plant and breed, in silver per day.
 - **Cheap gear:** items listed far below their usual price.
 - **Watchlist:** a sound and a notification when a price reaches your target, also on your phone through your own Telegram bot or Discord webhook.
@@ -27,15 +27,18 @@ It compares market prices and shows what to haul, flip or craft, and how much yo
 - **Capital:** silver in orders, bank value and cash, with a daily graph.
 - **Servers:** how lively Europe, Americas and Asia are right now.
 - **Share a trip:** a picture of your route and profit for your friends.
+- **Ready when you are:** prices load in the background right after the start, so the tabs open with results.
 
 The interface is in English, Spanish, Polish, Portuguese and Ukrainian (⚙ Settings).
 
 <details>
-<summary>More screenshots: Black Market and Crafting</summary>
+<summary>More screenshots: Black Market, Crafting and Enchanting</summary>
 
 ![Black Market tab](docs/black-market.png)
 
 ![Crafting tab](docs/crafting.png)
+
+![Enchanting tab](docs/enchanting.png)
 
 </details>
 
@@ -45,7 +48,7 @@ The interface is in English, Spanish, Polish, Portuguese and Ukrainian (⚙ Sett
 2. Run `AlbionHelper.exe`. The file is not code-signed, so Windows SmartScreen may show a warning.
 3. If you don't have [Npcap](https://npcap.com/), the app offers to download its official installer from npcap.com and start it.
 
-Then open the Transport tab and press **Search**. To fill "My bank", open your bank in the game. When a new version is out, an "Update" button appears in the app.
+Then open the Transport tab: the first results appear by themselves in a few seconds. Change the filters and press **Search** for your own. To fill "My bank", open your bank in the game. When a new version is out, an "Update" button appears in the app.
 
 ## Is it safe?
 
@@ -83,15 +86,16 @@ Requirements: Windows, .NET 10 SDK.
 
 **Що вміє**
 
-- **Перевезення / Рейс:** що купити в одному місті й продати в іншому. Враховує бюджет, сумку, маунта й пиріг.
+- **Перевезення / План рейсу:** що купити в одному місті й продати в іншому. Враховує бюджет, сумку, маунта й пиріг.
 - **Рейс туди й назад:** товар на обидві дороги, срібло за годину і список покупок з галочками.
 - **Мої рейси:** що обіцяв план і що вийшло насправді.
-- **Надійність:** кожна угода має позначку 🟢🟡🔴 за свіжістю цін, кількістю продажів і відхиленням від звичайної ціни; причини видно при наведенні.
+- **Надійність:** кожна угода має позначку «надійна», «середня» або «ризик» за свіжістю цін, кількістю продажів і відхиленням від звичайної ціни; причини видно при наведенні.
 - **Графік ціни:** чотири тижні реальних продажів у кожному місті й дні тижня, коли річ зазвичай дорожча.
 - **Чорний ринок:** що купити в містах і здати в Caerleon, з трендом ціни за два тижні.
 - **Крафт:** що вигідно крафтити з урахуванням якості, фокусу й мастерок. Підкаже, чи окупиться салат і що можна зробити з власного банку.
 - **Рафінування:** що і в якому місті переробити, з фокусом чи без, або чи краще продати сировину.
-- **Зачарування:** купи звичайну річ, додай руни, душі чи релікти й продай дорожче.
+- **Зачарування:** купи звичайну річ, додай руни, душі чи релікти й продай дорожче. Програма знайде місто, де все це можна купити разом.
+- **Артефакти:** чи варто плавити 50 уламків на випадковий артефакт, зі справжніми шансами.
 - **Острів:** що садити й кого вирощувати, у сріблі на день.
 - **Дешеві топ-речі:** речі, виставлені набагато дешевше за звичайну ціну.
 - **Стеження:** звук і повідомлення, коли ціна стала вигідною, також на телефон через власного бота Telegram або вебхук Discord.
@@ -100,6 +104,7 @@ Requirements: Windows, .NET 10 SDK.
 - **Капітал:** срібло в ордерах, вартість складу й готівка, графік по днях.
 - **Сервери:** де зараз жвавіше: у Європі, Америці чи Азії.
 - **Поділитися рейсом:** картинка з маршрутом і прибутком для друзів.
+- **Усе готове одразу:** ціни завантажуються у фоні після запуску, тож вкладки відкриваються вже з результатами.
 
 **Як встановити**
 
