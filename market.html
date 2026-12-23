@@ -11,8 +11,8 @@ nav.side{position:fixed;inset:0 auto 0 0;overflow-y:auto;width:var(--side);backg
 .brand{display:flex;align-items:center;gap:9px;padding:2px 8px 14px}
 .brand .coin{width:28px;height:28px;border-radius:50%;background:var(--gold);color:#2a1a05;font:700 15px "Segoe UI";display:grid;place-items:center}
 .brand b{font-size:14px}.brand small{display:block;color:var(--dim);font-size:11px}
-.tabs{display:flex;flex-direction:column;gap:3px}
-.tabs button{all:unset;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;color:var(--muted);cursor:pointer;font-weight:600}
+.tabs{display:flex;flex-direction:column;gap:2px}
+.tabs button{all:unset;display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:7px;color:var(--muted);cursor:pointer;font-weight:600}
 .tabs button:hover{background:var(--panel2);color:var(--text)}
 .tabs button.on{background:#2b2517;color:var(--gold2)}
 .tabs .ic{width:18px;text-align:center;font-size:15px}
@@ -82,7 +82,7 @@ section{flex:1;min-height:0;overflow:auto;padding-top:0!important}
 section>details.help{margin-top:12px}
 section table{width:auto;min-width:100%}
 th{top:0}
-@media (max-width:1600px){th,td{padding:6px 5px}table{font-size:12.5px}th{white-space:normal;vertical-align:bottom}.stock{display:inline-block;max-width:120px;white-space:normal}}
+@media (max-width:1950px){th,td{padding:6px 5px}table{font-size:12.5px}th{white-space:normal;vertical-align:bottom}.stock{display:inline-block;max-width:120px;white-space:normal}}
 @media (max-width:1350px){body{font-size:12px}th{font-size:11px}th,td{padding:5px 6px}section{padding:10px 12px 20px}header{padding:12px 12px 0}}
 .set{display:flex;flex-direction:column;gap:12px;max-width:760px;padding-top:12px}
 .setbox{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
@@ -90,6 +90,7 @@ th{top:0}
 .setbox p{margin:-4px 0 4px 24px;font-size:12px;line-height:1.45}
 .setbox .r{display:flex;gap:8px;flex-wrap:wrap}
 .setbox label.off{opacity:.45}
+.setbox input[type=password]{background:var(--panel2);color:inherit;border:1px solid #3a404b;border-radius:6px;padding:5px 8px;font:inherit;outline:none;min-width:0}
 #firstRun,.topbar{display:flex;align-items:center;gap:10px;margin:12px 18px 0;padding:10px 14px;background:var(--panel);border:1px solid var(--gold);border-radius:8px}
 #firstRun>div,.topbar>div{flex:1;display:flex;flex-direction:column;gap:2px}
 #firstRun .dim,.topbar .dim{font-size:12px}
@@ -98,12 +99,17 @@ th{top:0}
 .ch{background:none;border:0;padding:1px 3px;line-height:0;vertical-align:middle;color:var(--dim)}.ch:hover{background:none;color:var(--gold2)}.ch svg{width:14px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 tr.leg td{background:#2b2517!important;color:var(--gold2);font-weight:600}
 tr.done td{opacity:.45}
+@media (max-width:1950px){:is(#tab-craft,#tab-refine,#tab-enchant,#tab-farm) .n{white-space:normal;min-width:110px;max-width:170px;overflow-wrap:anywhere}#tab-refine td.l:not(:first-child){white-space:normal;max-width:130px}}
+.tabs .ic{line-height:1}
+td.wrap{white-space:normal;min-width:190px;max-width:320px}
 td input[type=checkbox],.topbar input{accent-color:var(--gold);width:16px;height:16px;cursor:pointer}
-#chartWin{position:fixed;inset:0;z-index:9;background:rgba(8,9,11,.72);display:grid;place-items:center;padding:20px}
-#chartWin>div{position:relative;width:min(980px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
-#chartWin h3{margin:0;font-size:17px;padding-right:44px}
-#chartClose{position:absolute;top:12px;right:12px}
+#chartWin,.win{position:fixed;inset:0;z-index:9;background:rgba(8,9,11,.72);display:grid;place-items:center;padding:20px}
+#chartWin>div,.win>div{position:relative;width:min(980px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+#chartWin h3,.win h3{margin:0;font-size:17px;padding-right:44px}
+#chartClose,.close{position:absolute;top:12px;right:12px}
 #chartWin table{width:100%}#chartWin th{position:static;cursor:default}
+#shareCanvas{width:100%;height:auto;border-radius:8px}
+.steps{margin:0;padding-left:20px;font-size:12px;line-height:1.6;color:var(--muted)}
 .key{display:inline-block;width:14px;height:3px;border-radius:2px;flex:none}
 .chartbox{position:relative}
 .chart{display:block;outline:none}.chart text{fill:#9aa1ad;font:11px "Segoe UI",sans-serif}
@@ -123,10 +129,14 @@ td input[type=checkbox],.topbar input{accent-color:var(--gold);width:16px;height
     <button data-tab="cheap"><span class="ic">%</span>Дешеві топ-речі</button>
     <button data-tab="vault"><span class="ic">▣</span>Мій склад</button>
     <button data-tab="craft"><span class="ic">⚒</span>Крафт</button>
+    <button data-tab="refine"><span class="ic">♨</span>Рафінування</button>
+    <button data-tab="enchant"><span class="ic">✦</span>Зачарування</button>
+    <button data-tab="farm"><span class="ic">❀</span>Острів</button>
     <button data-tab="watch"><span class="ic">◉</span>Стеження</button>
     <button data-tab="orders"><span class="ic">☰</span>Мої ордери</button>
     <button data-tab="journal"><span class="ic">✎</span>Журнал угод</button>
     <button data-tab="capital"><span class="ic">◆</span>Капітал</button>
+    <button data-tab="servers"><span class="ic">◍</span>Сервери</button>
   </div>
   <div class="grow"></div>
   <div class="tabs"><button data-tab="settings"><span class="ic">⚙</span>Налаштування</button></div>
@@ -160,12 +170,12 @@ td input[type=checkbox],.topbar input{accent-color:var(--gold);width:16px;height
 <header id="hdr">
   <div class="title"><h2 id="tabTitle">Перевезення</h2><span id="tabSub"></span></div>
   <div class="card">
-    <div class="grp" data-for="trade plan bm cheap vault craft watch orders journal"><div class="gt">Гроші й дані</div><div class="gc">
+    <div class="grp" data-for="trade plan bm cheap vault craft refine enchant farm watch orders journal"><div class="gt">Гроші й дані</div><div class="gc">
       <label title="0 або порожньо — без ліміту">Бюджет <input type="number" id="budget" value="800000" step="50000" placeholder="без ліміту"></label>
       <label title="Ігнорувати ціни, старші за стільки годин">Ціни не старші, год <input type="number" id="maxAge" value="6" min="1" style="width:64px"></label>
     </div></div>
 
-    <div class="grp" data-for="trade plan bm cheap craft"><div class="gt">Надійність</div><div class="gc">
+    <div class="grp" data-for="trade plan bm cheap craft refine enchant farm"><div class="gt">Надійність</div><div class="gc">
       <select id="minTrust" title="Оцінка угоди від 0 до 100: чи свіжі ціни, чи часто це купують, чи схожі вони на звичайні. Наведи мишку на оцінку в таблиці — побачиш причини.">
         <option value="50">без ризикових 🔴</option>
         <option value="75">тільки надійні 🟢</option>
@@ -252,7 +262,7 @@ td input[type=checkbox],.topbar input{accent-color:var(--gold);width:16px;height
 
     <!-- craft -->
     <div class="grp" data-for="craft"><div class="gt">Що крафтити</div><div class="gc"><span class="chips" id="craftCats"></span></div></div>
-    <div class="grp" data-for="craft"><div class="gt">Тір і зачарування</div><div class="gc"><span class="chips" id="craftTiers"></span><span class="chips" id="craftEnchs"></span></div></div>
+    <div class="grp" data-for="craft refine"><div class="gt">Тір і зачарування</div><div class="gc"><span class="chips" id="craftTiers"></span><span class="chips" id="craftEnchs"></span></div></div>
     <div class="grp" data-for="craft"><div class="gt">Умови крафту</div><div class="gc">
       <select id="rrr" title="Повернення ресурсів">
         <option value="15.2">повернення 15,2 % — звичайне місто</option>
@@ -260,8 +270,39 @@ td input[type=checkbox],.topbar input{accent-color:var(--gold);width:16px;height
         <option value="43.5">43,5 % — з фокусом</option>
         <option value="47.9">47,9 % — фокус + бонус</option>
       </select>
-      <label title="Скільки станція бере за 100 поживності (видно в меню станції)">Податок станції <input type="number" id="fee" value="500" step="50" style="width:70px"></label>
       <label>Мін. прибуток % <input type="number" id="craftRoi" value="10" style="width:64px"></label>
+      <select id="salad" title="Салат на 2 хвилини додає шанс на кращу якість. Програма рахує, чи окупиться він на цій партії.">
+        <option value="auto">порадь, чи брати салат</option>
+        <option value="">без салату</option>
+      </select>
+      <select id="craftBank" title="Матеріали з твоїх банків, які Albion Helper записав у грі">
+        <option value="">матеріали купую</option>
+        <option value="use">спершу беру з банку, решту докуповую</option>
+        <option value="full">тільки те, на що все є в банку</option>
+      </select>
+    </div></div>
+    <div class="grp" data-for="refine"><div class="gt">Умови рафінування</div><div class="gc">
+      <label>Де <select id="rfCity"><option value="">місто з бонусом</option></select></label>
+      <label><input type="checkbox" id="rfFocus"> З фокусом</label>
+      <label title="Від'ємне число покаже і збиткові: так видно, що робити зі своєю сировиною">Мін. прибуток % <input type="number" id="rfRoi" value="-10" style="width:64px"></label>
+    </div></div>
+    <div class="grp" data-for="craft refine"><div class="gt">Станція</div><div class="gc">
+      <label title="Скільки станція бере за 100 поживності (видно в меню станції)">Податок станції <input type="number" id="fee" value="500" step="50" style="width:70px"></label>
+    </div></div>
+
+    <!-- enchanting -->
+    <div class="grp" data-for="enchant"><div class="gt">Тір речі</div><div class="gc"><span class="chips" id="enTiers"></span></div></div>
+    <div class="grp" data-for="enchant"><div class="gt">Зачарувати до</div><div class="gc"><span class="chips" id="enTo"></span></div></div>
+    <div class="grp" data-for="enchant"><div class="gt">Що зачаровувати</div><div class="gc"><span class="chips" id="enKinds"></span></div></div>
+    <div class="grp" data-for="enchant"><div class="gt">Куди продати</div><div class="gc">
+      <select id="enSell"><option value="royal">королівські міста</option><option value="bm">Чорний ринок</option><option value="all">де вигідніше</option></select>
+      <label>Мін. прибуток % <input type="number" id="enRoi" value="10" style="width:64px"></label>
+    </div></div>
+
+    <!-- island -->
+    <div class="grp" data-for="farm"><div class="gt">Острів</div><div class="gc">
+      <label title="У кожному місті деякі рослини й тварини дають на 10 % більше">Острів біля міста <select id="farmCity"><option value="">не вибрано</option></select></label>
+      <label title="Скільки ділянок зайняти одним і тим самим">Ділянок <input type="number" id="farmPlots" value="1" min="1" max="16" style="width:56px"></label>
     </div></div>
   </div>
   <div class="actions">
@@ -279,6 +320,12 @@ td input[type=checkbox],.topbar input{accent-color:var(--gold);width:16px;height
 <script src="chart.js"></script>
 <script src="trips.js"></script>
 <script src="capital.js"></script>
+<script src="gamedata.js"></script>
+<script src="industry.js"></script>
+<script src="advice.js"></script>
+<script src="servers.js"></script>
+<script src="share.js"></script>
+<script src="phone.js"></script>
 <script>
 // personal data (bank, live prices, orders, journal) lives in the player's own profile folder,
 // which the Albion Helper window serves as data.albion.helper; a plain browser reads files next to the page
@@ -292,6 +339,31 @@ for(const n of ['vaults','live','orders','journal','destiny']) document.write(`<
 <div class="empty">Тут з'являться результати — налаштуй фільтри і натисни кнопку.</div>
 </section>
 
+<section id="tab-refine" hidden>
+<details class="help"><summary>Як це працює</summary>Що вигідно переробити на дошки, злитки, тканину, шкіру й блоки. У кожного ресурсу є <b>своє місто</b> з великим бонусом: руда — Thetford, волокно — Lymhurst, камінь — Bridgewatch, шкура — Martlock, дерево — Fort Sterling. Там повертається 36,7 % ресурсів замість 15,2 %, а з фокусом 53,9 %. <b>Собівартість</b> — сировина й нижчий рафінат за найдешевшою свіжою ціною мінус повернення плюс податок станції. <b>Срібла за 1 фокус</b> — скільки додає фокус; твої мастерки враховано. З фокусом «Рафінувати шт» обмежено денним запасом у 10 000. <b>Якщо сировина вже твоя</b> — порівняння: скільки приносить одна одиниця, якщо рафінувати, і скільки, якщо продати її як є.</details>
+<table><thead><tr id="headF"></tr></thead><tbody id="rowsF"></tbody></table>
+<div class="empty">Тут з'являться результати — налаштуй фільтри і натисни кнопку.</div>
+</section>
+
+<section id="tab-enchant" hidden>
+<details class="help"><summary>Як це працює</summary>Купуєш річ без зачарування (або з нижчим), додаєш <b>руни</b> (до .1), <b>душі</b> (до .2) чи <b>релікти</b> (до .3) того ж тіру й продаєш дорожче. Каменів треба: шолом, взуття, плащ, офхенд — 96, броня й сумка — 192, одноручна зброя — 288, дворучна — 384 на кожен крок. Програма сама вибирає, з якого рівня почати найдешевше. Якість речі не змінюється. <b>Готова дешевша</b> — таку саму річ уже продають дешевше, ніж коштує зробити самому: просто купи її. Чорний ринок стоїть у Caerleon, дорога туди через червоні зони.</details>
+<table><thead><tr id="headE"></tr></thead><tbody id="rowsE"></tbody></table>
+<div class="empty">Тут з'являться результати — налаштуй фільтри і натисни кнопку.</div>
+</section>
+
+<section id="tab-farm" hidden>
+<details class="help"><summary>Як це працює</summary>Скільки срібла на день дає одна ділянка острова (9 рослин чи тварин, у вольєрі 4), якщо заходити раз на день. З Premium врожай, яйця й молоко подвоюються, а тварини ростуть удвічі швидше. <b>Рослини</b> — середній врожай мінус насіння, яке не повернулося. <b>Тварини</b> — продаж дорослої, м'ясо або яйця й молоко мінус корм; їхній улюблений корм рахується за два. Корм узято повною нормою, тому прибуток від тварин може бути трохи більшим. <b>Срібла за 1 фокус</b> — скільки приносить полив або догляд: 1000 фокусу на одну рослину чи тварину. Якщо «Штук на день» жовте, ринок не встигне стільки купити.</details>
+<table><thead><tr id="headL"></tr></thead><tbody id="rowsL"></tbody></table>
+<div class="empty">Тут з'являться результати — налаштуй фільтри і натисни кнопку.</div>
+</section>
+
+<section id="tab-servers" hidden>
+<details class="help"><summary>Як це працює</summary>Скільки людей на кожному сервері, гра не каже. Тут видно, як жваво там зараз: <b>вбивства за хвилину</b> з офіційної стрічки боїв і <b>торгівля</b> — на скільки срібла за день продають 13 ходових товарів у п'яти містах (середнє за тиждень). Вбивства дуже залежать від часу доби: коли в Європі вечір, в Америці ще день.</details>
+<div class="sums" id="srvSum"></div>
+<table><thead><tr id="headS"></tr></thead><tbody id="rowsS"></tbody></table>
+<div class="empty">Натисни «Дізнатися», щоб порівняти сервери.</div>
+</section>
+
 <section id="tab-watch" hidden>
 <details class="help"><summary>Як це працює</summary>Додай предмет і ціну. <b>Купити, якщо дешевше</b> — спрацює, коли хтось виставить його на продаж за цю ціну або нижче. <b>Продати, якщо дорожче</b> — коли хтось виставить заявку «куплю» за цю ціну або вище. Програма перевіряє ціни кожні 5 хвилин (поки вона відкрита або згорнута в трей) і одразу, коли ти відкриваєш товар на ринку в грі. Коли спрацює — звук і повідомлення біля годинника. Повторне повідомлення — лише якщо ціна стане ще кращою. Список зберігається тільки в тебе.</details>
 <table><thead><tr id="headW"></tr></thead><tbody id="rowsW"></tbody></table>
@@ -299,7 +371,7 @@ for(const n of ['vaults','live','orders','journal','destiny']) document.write(`<
 </section>
 
 <section id="tab-orders" hidden>
-<details class="help"><summary>Як це працює</summary>Відкрий у грі на ринку вкладку зі своїми ордерами (продаж і купівля) — Albion Helper їх запише. Для кожного ордера видно найкращу ціну конкурентів у тому ж місті: з ринку в грі, якщо ти нещодавно відкривав цей товар, інакше з публічних даних. <b>Перебили</b> — хтось продає дешевше (або купує дорожче), підказка показує, яку ціну поставити.</details>
+<details class="help"><summary>Як це працює</summary>Відкрий у грі на ринку вкладку зі своїми ордерами (продаж і купівля) — Albion Helper їх запише. Для кожного ордера видно найкращу ціну конкурентів у тому ж місті: з ринку в грі, якщо ти нещодавно відкривав цей товар, інакше з публічних даних. <b>Перебили</b> — хтось продає дешевше (або купує дорожче), підказка показує, яку ціну поставити. <b>Порада</b> враховує, що кожна зміна ціни знову коштує 2,5 % збору: іноді краще зачекати, поки розкуплять дешевших, або завезти річ в інше місто.</details>
 <table><thead><tr id="headO"></tr></thead><tbody id="rowsO"></tbody></table>
 <div class="empty">Відкрий у грі свої ордери на ринку — вони з'являться тут.</div>
 </section>
@@ -346,6 +418,20 @@ for(const n of ['vaults','live','orders','journal','destiny']) document.write(`<
     <label>Перевіряти ціни стеження кожні <select id="sWatchEvery"><option value="2">2 хв</option><option value="5">5 хв</option><option value="10">10 хв</option><option value="15">15 хв</option><option value="30">30 хв</option></select></label>
     <div class="r"><button class="sec" id="sTest">Перевірити звук</button></div>
   </div>
+  <div class="setbox" id="setPhone" hidden>
+    <div class="t">Сповіщення на телефон</div>
+    <p class="dim" style="margin-left:0">Коли спрацює стеження, програма напише тобі в Telegram або Discord. Комп'ютер має бути ввімкнений, програма — запущена, хоча б у треї. Ключ зберігається зашифрованим тільки на цьому комп'ютері. Нікому його не показуй.</p>
+    <div id="tgForm"><b>Telegram</b>
+      <ol class="steps"><li>Відкрий у Telegram бота @BotFather, напиши йому /newbot і вигадай назву.</li><li>Скопіюй ключ, який він дасть, і встав сюди.</li><li>Відкрий свого нового бота, напиши йому будь-що й натисни «Підключити».</li></ol>
+      <div class="r"><input type="password" id="tgKey" autocomplete="off" placeholder="ключ бота" style="flex:1"><button class="sec" id="tgGo">Підключити</button></div></div>
+    <div id="tgOn" class="r" hidden><span class="good">✓ Telegram підключено</span><button class="sec" id="tgOff">Відключити</button></div>
+    <div id="dcForm"><b>Discord</b>
+      <ol class="steps"><li>На своєму сервері відкрий налаштування каналу → Інтеграції → Вебхуки → Новий вебхук.</li><li>Скопіюй адресу вебхука, встав сюди й натисни «Підключити».</li></ol>
+      <div class="r"><input type="password" id="dcKey" autocomplete="off" placeholder="адреса вебхука" style="flex:1"><button class="sec" id="dcGo">Підключити</button></div></div>
+    <div id="dcOn" class="r" hidden><span class="good">✓ Discord підключено</span><button class="sec" id="dcOff">Відключити</button></div>
+    <div class="r"><button class="sec" id="phoneTest" hidden>Надіслати перевірку</button></div>
+    <div id="phoneMsg" class="dim"></div>
+  </div>
   <div class="setbox" id="setUpd">
     <div class="t">Оновлення · <span id="sVersion">версія ?</span></div>
     <label><input type="checkbox" id="sUpd"> Перевіряти нові версії автоматично</label>
@@ -372,7 +458,7 @@ for(const n of ['vaults','live','orders','journal','destiny']) document.write(`<
 <section id="tab-plan" hidden>
 <details class="help"><summary>Як це працює</summary>Готовий список закупівлі на один рейс. Програма перебирає всі пари міст і для кожної набирає найвигідніші товари, поки не скінчиться <b>бюджет</b> або <b>вантаж</b> (сумка + маунт + пиріг). Кожного товару береться не більше чверті денних продажів у місті продажу, щоб не завалити ринок. Обери маршрут у списку — вгорі підсумок: скільки витратиш, вага й очікуваний прибуток. «Як продати» — продати одразу тому, хто чекає з заявкою «куплю» (гроші зразу), або ордер на продажу (треба чекати). <b>Рейс туди й назад</b> — програма підбирає ще й товар на зворотну дорогу: на залишок бюджету плюс те, що ти щойно продав одразу. <b>Галочки</b> — познач, що вже купив: список і галочки залишаться, навіть якщо закрити програму (до 12 годин). Перед покупкою звіряй ціни в грі.</details>
 <div class="route"><label>Маршрут <select id="planRoute" style="min-width:360px"><option>натисни «Скласти рейс»</option></select></label>
-  <span id="planTools" hidden><button class="sec" id="planSave" title="Щоб потім порівняти з тим, що вийшло насправді. Якщо щось позначено галочкою, збережеться тільки воно.">Зберегти рейс</button> <span class="dim" id="planMade"></span></span></div>
+  <span id="planTools" hidden><button class="sec" id="planSave" title="Щоб потім порівняти з тим, що вийшло насправді. Якщо щось позначено галочкою, збережеться тільки воно.">Зберегти рейс</button> <button class="sec" id="planShare" title="Картинка з маршрутом і прибутком, щоб показати друзям">Поділитися</button> <span class="dim" id="planMade"></span></span></div>
 <div class="sums" id="planSum"></div>
 <table><thead><tr id="headP"></tr></thead><tbody id="rowsP"></tbody></table>
 <div class="empty">Тут з'явиться список закупівлі — обери категорії, вантаж і натисни «Скласти рейс».</div>
@@ -391,7 +477,7 @@ for(const n of ['vaults','live','orders','journal','destiny']) document.write(`<
 </section>
 
 <section id="tab-craft" hidden>
-<details class="help"><summary>Як це працює</summary>Що вигідно скрафтити. <b>Собівартість</b> — матеріали за найдешевшою свіжою ціною у 5 містах (де купувати — наведи мишку) мінус повернення ресурсів (артефакти не повертаються) плюс податок станції. <b>Продаж</b> — продати одразу або ордер на продажу в найкращому місті (−податки). Прибуток на одну річ (для їжі й зілль — на одну штуку з партії). <b>Мастерки</b> — впиши прямо в таблиці: перше поле — майстерність гілки (0–100), друге — спеціалізація саме цього предмета (0–120); збережуться тільки в тебе, перерахунок миттєвий. Від них залежить <b>якість на виході</b> (З — звичайна, Х — хороша, В — видатна, Від — відмінна, Ш — шедевр; кожні 100 очок якості дають ще один кидок, з фокусом +50) і <b>очікувана ціна за 1 шт</b> — середня з урахуванням шансів на кращу якість. Якщо обрано повернення «з фокусом», видно <b>фокус на 1 шт</b> (менше з мастерками) і <b>срібла за 1 фокус</b> — скільки фокус додає прибутку; крафти з найбільшим числом — найкраще місце для фокусу. Матеріали в стаці купуються за кілька лотів, тож реальна ціна трохи вища.</details>
+<details class="help"><summary>Як це працює</summary>Що вигідно скрафтити. <b>Собівартість</b> — матеріали за найдешевшою свіжою ціною у 5 містах (нижче видно, де купувати; наведи мишку — що і почім) мінус повернення ресурсів (артефакти не повертаються) плюс податок станції. <b>Продаж</b> — продати одразу або ордер на продажу в найкращому місті (−податки). Прибуток на одну річ (для їжі й зілль — на одну штуку з партії). <b>Мастерки</b> — впиши прямо в таблиці: перше поле — майстерність гілки (0–100), друге — спеціалізація саме цього предмета (0–120); збережуться тільки в тебе, перерахунок миттєвий. Від них залежить <b>якість на виході</b> (З — звичайна, Х — хороша, В — видатна, Від — відмінна, Ш — шедевр; кожні 100 очок якості дають ще один кидок, з фокусом +50) і <b>очікувана ціна за 1 шт</b> — середня з урахуванням шансів на кращу якість. Якщо обрано повернення «з фокусом», видно <b>фокус на 1 шт</b> (менше з мастерками) і <b>срібла за 1 фокус</b> — скільки фокус додає прибутку; крафти з найбільшим числом — найкраще місце для фокусу. Матеріали в стаці купуються за кілька лотів, тож реальна ціна трохи вища. <b>Салат</b> діє 2 хвилини й додає очок якості: якщо він окупиться на цій партії, під якістю буде видно, який брати і скільки він додасть. <b>З банку</b> — матеріали, які вже лежать у тебе; собівартість усе одно рахується за ринковою ціною, бо їх можна було б продати.</details>
 <table><thead><tr id="headK"></tr></thead><tbody id="rowsK"></tbody></table>
 <div class="empty">Тут з'являться результати — налаштуй фільтри і натисни кнопку.</div>
 </section>
@@ -406,6 +492,17 @@ for(const n of ['vaults','live','orders','journal','destiny']) document.write(`<
   <div id="chartPlot"></div>
   <div class="dim" id="chartMsg"></div>
   <table><thead><tr><th class="l">Місто</th><th>Останній день</th><th>Середня</th><th>Від – до</th><th>Продажів/день</th><th>Тренд, %/тижд</th></tr></thead><tbody id="chartRows"></tbody></table>
+  <div><b>Коли краще продавати</b> <span class="dim">— на скільки ціна цього дня відрізняється від звичайної, за 3 місяці, у вибраних містах</span></div>
+  <div id="weekPlot"></div>
+  <div class="dim" id="weekMsg"></div>
+</div></div>
+
+<div id="shareWin" class="win" hidden><div role="dialog" aria-labelledby="shareTitle">
+  <button class="sec close" id="shareClose" title="Закрити">✕</button>
+  <h3 id="shareTitle">Поділитися рейсом</h3>
+  <canvas id="shareCanvas" width="1200" height="675"></canvas>
+  <div class="grp"><div class="gc"><label><input type="checkbox" id="shareItems" checked> Показати товари</label>
+    <button class="sec" id="shareCopy">Копіювати картинку</button><button class="sec" id="shareSave">Зберегти файл</button><span class="dim" id="shareMsg"></span></div></div>
 </div></div>
 
 <script>
@@ -466,6 +563,7 @@ const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.le
 // ---------- controls ----------
 const chips=(el,obj)=>{for(const [k,c] of Object.entries(obj)) $(el).insertAdjacentHTML('beforeend',`<label><input type="checkbox" value="${k}" ${c.on?'checked':''}>${c.n}</label>`)};
 chips('cats',CAT); chips('kinds',KINDS); chips('bmKinds',KINDS);
+chips('enKinds',KINDS); chips('enTiers',{4:{n:'T4',on:1},5:{n:'T5',on:1},6:{n:'T6',on:1},7:{n:'T7',on:0},8:{n:'T8',on:0}}); chips('enTo',{1:{n:'.1',on:1},2:{n:'.2',on:1},3:{n:'.3',on:1}});
 chips('bmTiers',{4:{n:'T4',on:0},5:{n:'T5',on:1},6:{n:'T6',on:1},7:{n:'T7',on:1},8:{n:'T8',on:1}});
 chips('bmEnchs',{0:{n:'.0',on:1},1:{n:'.1',on:1},2:{n:'.2',on:0},3:{n:'.3',on:0},4:{n:'.4',on:0}});
 chips('tiers',{6:{n:'T6',on:0},7:{n:'T7',on:1},8:{n:'T8',on:1}});
@@ -477,10 +575,11 @@ $('bagQ').innerHTML=Object.entries(QUAL).map(([v,n])=>`<option value="${v}">${n}
 $('pie').innerHTML=PIES.map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
 const checked=el=>[...document.querySelectorAll('#'+el+' input:checked')].map(x=>x.value);
 const setChecked=(el,vals)=>document.querySelectorAll('#'+el+' input').forEach(x=>x.checked=vals.includes(x.value));
-for(const s of ['planFrom','planTo']) $(s).innerHTML+=CITIES.map(x=>`<option>${x}</option>`).join('');
-const BOOLS=['roundTrip'];
-const FIELDS=['minTrust','legMin','planSort','bmFrom','bmBuy','bmRoi','planFrom','planTo','budget','maxAge','minRoi','mode','bag','bagQ','charKg','mount','mountKg','pie','minDisc','vaultLoc','minVal','rrr','fee','craftRoi'];
-const CHIPS=['cats','tiers','enchs','kinds','bmKinds','bmTiers','bmEnchs','craftCats','craftTiers','craftEnchs'];
+for(const s of ['planFrom','planTo','rfCity']) $(s).innerHTML+=CITIES.map(x=>`<option>${x}</option>`).join('');
+$('farmCity').innerHTML+=[...CITIES,'Caerleon','Brecilien'].map(x=>`<option>${x}</option>`).join('');
+const BOOLS=['roundTrip','rfFocus'];
+const FIELDS=['minTrust','legMin','planSort','bmFrom','bmBuy','bmRoi','planFrom','planTo','budget','maxAge','minRoi','mode','bag','bagQ','charKg','mount','mountKg','pie','minDisc','vaultLoc','minVal','rrr','fee','craftRoi','salad','craftBank','rfCity','rfRoi','enSell','enRoi','farmCity','farmPlots'];
+const CHIPS=['enTiers','enTo','enKinds','cats','tiers','enchs','kinds','bmKinds','bmTiers','bmEnchs','craftCats','craftTiers','craftEnchs'];
 let tab='trade';
 const TAB_INFO={
   trade:['Перевезення','купи в одному місті — продай в іншому'],
@@ -490,7 +589,11 @@ const TAB_INFO={
   cheap:['Дешеві топ-речі','речі 6.x–8.x, виставлені нижче звичайної ціни'],
   vault:['Мій склад','що з банку вигідно продати і де'],
   craft:['Крафт','що вигідно скрафтити зараз'],
-  orders:['Мої ордери','чи тебе не перебили'],
+  refine:['Рафінування','що і де переробити, або продати сировиною'],
+  enchant:['Зачарування','купи звичайну річ, зачаруй і продай дорожче'],
+  farm:['Острів','що садити й кого вирощувати'],
+  servers:['Сервери','де зараз жвавіше'],
+  orders:['Мої ордери','чи тебе не перебили і що з цим робити'],
   journal:['Журнал угод','скільки реально заробив'],
   trips:['Мої рейси','що обіцяв план і що вийшло насправді'],
   capital:['Капітал','скільки в тебе срібла разом з товаром'],
@@ -528,10 +631,10 @@ function showTab(t){
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   document.querySelectorAll('[data-for]').forEach(e=>e.hidden=!e.dataset.for.split(' ').includes(t));
   for(const s of document.querySelectorAll('section[id^=tab-]')) s.hidden=s.id!=='tab-'+t;
-  for(const e of document.querySelectorAll('#hdr .card,#hdr .actions,#bar')) e.hidden=t==='settings'||(t==='trips'&&e.matches('.card'));
+  for(const e of document.querySelectorAll('#hdr .card,#hdr .actions,#bar')) e.hidden=t==='settings'||(['trips','servers'].includes(t)&&e.matches('.card'));
   const [title,sub]=TAB_INFO[t]; $('tabTitle').textContent=title; $('tabSub').textContent=sub;
   $('q').value='';
-  $('go').textContent={plan:'Скласти рейс',watch:'Перевірити зараз',vault:'Оцінити склад',orders:'Перевірити ордери',journal:'Показати журнал',trips:'Оновити підсумки',capital:'Порахувати'}[t]||'Знайти';
+  $('go').textContent={plan:'Скласти рейс',watch:'Перевірити зараз',vault:'Оцінити склад',orders:'Перевірити ордери',journal:'Показати журнал',trips:'Оновити підсумки',capital:'Порахувати',servers:'Дізнатися'}[t]||'Знайти';
   if(t==='capital') drawCapital(); // the graph can only be measured while visible
 }
 for(const t of document.querySelectorAll('.tabs')) t.onclick=e=>{const b=e.target.closest('[data-tab]'); if(b){showTab(b.dataset.tab);updCap()}};
@@ -926,10 +1029,15 @@ function head(el,cols,s,render){
   $(el).innerHTML=cols.map(([k,t,l])=>`<th class="${l||''}" data-k="${k}">${t}</th>`).join('');
   $(el).onclick=e=>{const k=e.target.dataset.k;if(!k)return;s.d=k===s.k?-s.d:-1;s.k=k;render()};
 }
+// a column with nothing but dashes only pushes the useful ones off the screen
+function hideEmpty(h,b){
+  const rows=[...$(b).rows];
+  [...$(h).cells].forEach((th,i)=>{const off=rows.length>0&&rows.every(r=>r.cells[i].textContent.trim()==='—'); th.hidden=off; for(const r of rows) r.cells[i].hidden=off});
+}
 function markSort(el,s){document.querySelectorAll('#'+el+' th').forEach(th=>th.style.color=th.dataset.k===s.k?'#e0b058':'')}
 head('headT',COLS_T,sortT,renderT); head('headC',COLS_C,sortC,renderC);
 document.addEventListener('click',e=>{if(e.target.classList.contains('name')){navigator.clipboard.writeText(e.target.textContent);say('Скопійовано: '+e.target.textContent)}});
-$('q').oninput=()=>({trade:renderT,plan:renderP,bm:renderB,watch:renderW,cheap:renderC,vault:renderV,craft:renderK,orders:renderO,journal:renderJ,trips:renderR,capital:renderN})[tab]?.();
+$('q').oninput=()=>({trade:renderT,plan:renderP,bm:renderB,watch:renderW,cheap:renderC,vault:renderV,craft:renderK,orders:renderO,journal:renderJ,trips:renderR,capital:renderN,refine:renderF,enchant:renderE,farm:renderL,servers:renderS})[tab]?.();
 
 // ---------- tab 3: my storage (Vaults.json from Statistics Analysis Tool -> vaults.js) ----------
 const LOCS={'0007':'Thetford','1002':'Lymhurst','2004':'Bridgewatch','3008':'Martlock','4002':'Fort Sterling','3005':'Caerleon','5003':'Brecilien'};
@@ -955,6 +1063,8 @@ window.chrome?.webview?.addEventListener('message',async e=>{
     return;
   }
   if(typeof e.data==='string'&&e.data.startsWith('settings:')){ try{showAppSettings(JSON.parse(e.data.slice(9)))}catch{} return }
+  if(typeof e.data==='string'&&e.data.startsWith('got:')){ onHostAnswer(JSON.parse(e.data.slice(4))); return }
+  if(typeof e.data==='string'&&e.data.startsWith('phone:')){ onPhone(JSON.parse(e.data.slice(6))); return }
   if(e.data==='opensettings'){ showTab('settings'); return }
   if(typeof e.data==='string'&&e.data.startsWith('update:')){ try{onUpdate(JSON.parse(e.data.slice(7)))}catch{} return }
   if(typeof e.data==='string'&&e.data.startsWith('updstate:')){ $('updBar').hidden=false; $('updText').textContent=e.data.slice(9); if(/Не вдалося|failed/.test(e.data)) $('updGo').disabled=false; return }
@@ -1071,6 +1181,7 @@ $('srvLater').onclick=()=>{ $('srvBar').hidden=true };
 function showAppSettings(s){
   if(s.Region&&s.Region!==REGION){ localStorage.setItem('ao_region',s.Region); location.reload(); return } // the app decides
   if(s.SeenServer) showOtherServer(s.SeenServer);
+  showPhone(s);
   $('sAuto').checked=s.Autostart; $('sClient').checked=s.StartDataClient; $('sSound').checked=s.AlertSound;
   $('firstRun').hidden=!!s.Asked;
   $('sUpd').checked=s.CheckUpdates; $('sFeed').checked=s.LiveFeed; $('sVersion').textContent='версія '+s.Version;
@@ -1187,7 +1298,9 @@ async function runCraft(c){
   });
   if(!prods.length) throw Error('Немає рецептів під ці фільтри');
   const mats=[...new Set(prods.flatMap(id=>RECIPES[id][2].map(r=>r[0])))];
-  const all=[...new Set([...prods,...mats])];
+  const bank=c.craftBank?bankStock(''):{};
+  if(c.craftBank&&!Object.keys(bank).length) throw Error('Немає даних складу. Відкрий сундук банку в грі, коли Albion Helper запущений.');
+  const all=[...new Set([...prods,...mats,...(c.salad?SALADS.map(x=>x[0]):[])])];
   const PQ={}; // id -> quality -> city -> row (all qualities: crafted gear can come out better than normal)
   for(const p of await fetchAll('prices',all,'.json?locations='+cityList,`Ціни (${prods.length} рецептів, ${mats.length} матеріалів)`,0,2)) ((PQ[p.item_id]??={})[p.quality]??={})[p.city]=p;
   const tax=c.prem?0.04:0.08, fresh=d=>ageH(d)<=c.maxAge;
@@ -1200,7 +1313,8 @@ async function runCraft(c){
       cost+=n*m.p*(ret?1-rrr:1); if(ret) val+=n*resValue(rid);
       parts.push(`${n}× ${names[rid]||rid} — ${m.city}, по ${fmt(m.p)}${ret?'':' (не повертається)'}`)}
     const fee=val*0.1125*c.fee/100;
-    return {costAge:Math.max(0,...res.map(r=>matPrice(r[0]).age)),unitCost:(cost+fee)/amt,fee:fee/amt,amt,tip:parts.join('\n')+`\nподаток станції ≈ ${fmt(fee)} за крафт`,matCities:[...new Set(res.map(r=>matPrice(r[0]).city))]};
+    const need=res.map(([rid,n,ret])=>({id:rid,name:names[rid]||rid,each:n*(ret?1-rrr:1)/amt,p:matPrice(rid).p,city:matPrice(rid).city}));
+    return {need,other:(fee+silver)/amt,costAge:Math.max(0,...res.map(r=>matPrice(r[0]).age)),unitCost:(cost+fee)/amt,fee:fee/amt,amt,tip:parts.join('\n')+`\nподаток станції ≈ ${fmt(fee)} за крафт`,matCities:[...new Set(res.map(r=>matPrice(r[0]).city))]};
   };
   // net silver for one item of quality q in a city: sell at once (buy order) or list (capped by weekly average for normal quality)
   const netOf=(id,q,x,H)=>{const r=PQ[id]?.[q]?.[x]; if(!r) return null; const o={};
@@ -1215,7 +1329,7 @@ async function runCraft(c){
     return {city:x,fs:n1.fs,so:n1.so,fsAge:n1.fsAge,soAge:n1.soAge,capped:n1.capped,best:E,hiShare:hi};
   };
   const evalItem=(id,H)=>{
-    const sp=specOf(id), max=RECIPES[id][6]||1;
+    const sp=specOf(id), max=/_CAPEITEM_/.test(id)?1:RECIPES[id][6]||1; // a faction cape keeps the quality of the cape it is made from
     const k=costOf(id,+c.rrr||15.2); if(!k||k.unitCost<=0) return null;
     const dist=qualDist(max,sp.q+(focusOn?50:0));
     const s=CITIES.map(x=>evalCity(id,x,H,dist)).filter(Boolean).sort((a,b)=>b.best-a.best)[0]; if(!s) return null;
@@ -1229,15 +1343,21 @@ async function runCraft(c){
     return d;
   };
   const cand=[];
-  for(const id of prods){const d=evalItem(id); if(d&&d.profit>0&&d.roi>=c.craftRoi) cand.push({id,score:d.profit*Math.min(c.lim/d.unitCost,50)})}
+  // from the bank: at least one material must be there for a whole craft
+  const inBank=id=>!c.craftBank||RECIPES[id][2].some(([rid,n])=>(bank[rid]?.n||0)>=n);
+  for(const id of prods){if(!inBank(id)) continue; const d=evalItem(id); if(d&&d.profit>0&&d.roi>=c.craftRoi) cand.push({id,score:d.profit*Math.min(c.lim/d.unitCost,50)})}
   const top=cand.sort((a,b)=>b.score-a.score).slice(0,200).map(x=>x.id);
   const hist=digestHistory(await fetchAll('history',top,'.json?locations='+cityList+'&qualities=1&time-scale=24','Обсяги продажів',1,2));
   const res=[];
   for(const id of top){
     const H=hist[id]?.[1], d=evalItem(id,H); if(!d||d.profit<=0||d.roi<c.craftRoi) continue;
     d.vol=H?.[d.city]?.day; if(d.vol==null) continue;
-    d.qty=Math.min(Math.floor(c.lim/d.unitCost),Math.max(1,Math.floor(d.vol*0.25))); if(d.qty<1) continue;
-    d.exp=d.qty*d.profit; d.name=names[id]; d.tier=tierOf(id).replace(/\.0$/,'.'+enchOf(id)); d.tree=treeOf(id);
+    const most=Math.max(1,Math.floor(d.vol*0.25));
+    d.qty=c.craftBank==='full'?Math.min(most,...d.need.map(m=>Math.floor((bank[m.id]?.n||0)/m.each+1e-6))):c.craftBank?batchFor(d.need,most,bank,c.lim,d.other):Math.min(Math.floor(c.lim/d.unitCost),most);
+    if(d.qty<1) continue;
+    d.exp=d.qty*d.profit;
+    if(c.craftBank) d.miss=missingFor(d.need,d.qty,bank);
+    if(c.salad&&d.dist.length>1){d.salad=bestSalad(id,d.qty,matPrice,d.best,pts=>evalCity(id,d.city,H,qualDist(d.dist.length,d.spec.q+(focusOn?50:0)+pts)).best); if(d.salad?.gain>0) d.exp+=d.salad.gain; if(d.salad) d.salad.name=names[d.salad.id]+' '+tierOf(d.salad.id)} d.name=names[id]; d.tier=tierOf(id).replace(/\.0$/,'.'+enchOf(id)); d.tree=treeOf(id);
     const now=d.how==='fs', avg=H?.[d.city]?.avg;
     res.push(rate(d,{ages:[d.costAge,now?d.fsAge:d.soAge],vol:d.vol,sell:avg?(now?d.fs/(1-tax):d.so/(1-tax-SETUP))/avg:null,buy:null,capped:!now&&d.capped,roi:d.roi,waits:!now}));
   }
@@ -1285,29 +1405,30 @@ function qualDist(max,bonus){
 const QSHORT=['З','Х','В','Від','Ш'];
 const TREE_UA={sword:'Мечі',axe:'Сокири',mace:'Булави',hammer:'Молоти',knuckles:'Рукавиці',crossbow:'Арбалети',shield:'Щити',bow:'Луки',spear:'Списи',nature_staff:'Посохи природи',dagger:'Кинджали',quarterstaff:'Бойові посохи',torch:'Факели',fire_staff:'Вогняні посохи',holy_staff:'Святі посохи',arcane_staff:'Таємні посохи',frost_staff:'Морозні посохи',cursed_staff:'Прокляті посохи',book:'Книги',orb:'Сфери',totem:'Тотеми',shapeshifter_staff:'Посохи перевертня',
   plate_helmet:'Латні шоломи',plate_armor:'Латна броня',plate_shoes:'Латні чоботи',leather_helmet:'Шкіряні капюшони',leather_armor:'Шкіряні куртки',leather_shoes:'Шкіряні чоботи',cloth_helmet:'Тканинні капюшони',cloth_armor:'Мантії',cloth_shoes:'Сандалі',bags:'Сумки',cape:'Плащі',
-  planks:'Дошки',metalbar:'Злитки',cloth:'Тканина',leather:'Шкіра',stoneblock:'Блоки',potion:'Зілля',potions:'Зілля',meal:'Їжа',meals:'Їжа',cooked:'Їжа',
+  planks:'Дошки',metalbar:'Злитки',cloth:'Тканина',leather:'Шкіра',stoneblock:'Блоки',potion:'Зілля',potions:'Зілля',meal:'Їжа',meals:'Їжа',cooked:'Їжа',food:'Їжа',
   gloves:'Рукавиці',helmet:'Шоломи',armor:'Броня',shoes:'Взуття',cape:'Плащі',capes:'Плащі',bag:'Сумки'};
-const treeName=t=>TREE_UA[t]||(t||'?').replace(/_/g,' ');
-const COLS_K=[['name','Предмет','l'],['tier','Тір'],['spec','Мастерки (гілка · спец)','l'],['quality','Якість на виході','l'],['unitCost','Собівартість/шт'],['matCities','Матеріали купувати в','l'],['city','Продати в','l'],
-  ['fs','Продати одразу'],['so','Ордер на продажу'],['best','Очікувано за 1 шт'],['roi','ROI %'],['focus','Фокус/шт'],['spf','Срібла за 1 фокус'],['vol','Продажів/день'],['trust','Надійність'],['qty','Крафтити шт'],['exp','Прибуток']];
+const treeName=t=>{t=/^accessoires_capes/.test(t)?'capes':t||'?';return TREE_UA[t]||TREE_UA[t.replace(/staff$/,'_staff')]||t.replace(/_/g,' ')};
+const COLS_K=[['name','Предмет','l'],['tier','Тір'],['exp','Прибуток'],['qty','Крафтити шт'],['unitCost','Собівартість/шт'],['city','Продати в','l'],['best','Отримаєш за шт'],['roi','ROI %'],
+  ['vol','Продажів/день'],['trust','Надійність'],['quality','Мастерки і якість','l'],['spf','Срібла за 1 фокус']];
+const saladTag=s=>!s?'':s.gain>0?`<br><span class="tag good" title="Салат діє 2 хвилини, одного вистачить приблизно на ${fmt(s.each)} шт. Дає ${s.points} очок якості. Купити: ${s.city}, по ${fmt(s.p)}. Його ціну вже віднято.">салат ${s.name} × ${s.n}: +${fmt(s.gain)}</span>`:'<br><span class="tag">салат не окупиться</span>';
+const bankTag=m=>`<br><span class="tag ${m.list.length?'warn':'good'}" title="${m.list.map(x=>`${fmt(x.lack)}× ${x.name} — ${x.city}, по ${fmt(x.p)}`).join('\n').replace(/"/g,'&quot;')}">${m.list.length?`докупити на ${fmt(m.cost)}`:'усе є в банку'}</span>`;
 function renderK(){
-  const cell=(v,used,note)=>v==null?'<td class="dim">—</td>':`<td class="${used?'used':''}">${fmt(v)}${note?`<br><span class="tag">${note}</span>`:''}</td>`;
+  const mix=d=>d.dist.length>1?`<span title="${d.dist.map((p,i)=>QUAL[i+1]+': '+(p*100).toFixed(2)+' %').join('\n')}" style="cursor:help">${d.dist.map((p,i)=>p>=0.005?`${QSHORT[i]} ${Math.round(p*100)}%`:'').filter(Boolean).join(' · ')}</span>`:'';
+  // masteries read from the game need no fields; without quality and focus there is nothing to say about them
+  const spec=d=>d.spec.auto?(d.dist.length>1?`<span class="tag" title="Прочитано з гри при вході (${window.DESTINY_T||''}): ефективність фокусу ${fmt(d.spec.fce)}, очки якості ${fmt(d.spec.q)}">${treeName(d.tree)} · якість ${fmt(d.spec.q)}</span><br>`:''):`<span class="tag">${treeName(d.tree)}</span><br>
+      <input type="number" class="spec" data-tree="${d.tree}" value="${d.spec.M||''}" placeholder="0" min="0" max="100" title="Майстерність гілки «${treeName(d.tree)}» (0–100)" style="width:52px">
+      <input type="number" class="spec" data-item="${specKey(d.id)}" value="${d.spec.S||''}" placeholder="0" min="0" max="120" title="Спеціалізація саме цього предмета (0–120)" style="width:52px"><br>`;
   $('rowsK').innerHTML=sorted(resK,sortK).map(d=>`<tr>
     ${nameCell(d,d.amt>1?` · партія ${d.amt} шт`:'')}
-    <td>${d.tier}</td>
-    <td class="l"><span class="tag">${treeName(d.tree)}</span><br>${d.spec.auto?`<span class="good" title="Прочитано з гри при вході (${window.DESTINY_T||''}): ефективність фокусу ${fmt(d.spec.fce)}, очки якості ${fmt(d.spec.q)}">з гри · якість ${fmt(d.spec.q)}</span>`:`
-      <input type="number" class="spec" data-tree="${d.tree}" value="${d.spec.M||''}" placeholder="0" min="0" max="100" title="Майстерність гілки «${treeName(d.tree)}» (0–100)" style="width:52px">
-      <input type="number" class="spec" data-item="${specKey(d.id)}" value="${d.spec.S||''}" placeholder="0" min="0" max="120" title="Спеціалізація саме цього предмета (0–120)" style="width:52px">`}</td>
-    <td class="l" title="${d.dist.map((p,i)=>QUAL[i+1]+': '+(p*100).toFixed(2)+' %').join('\n')}" style="cursor:help">${d.dist.length>1?d.dist.map((p,i)=>p>=0.005?`${QSHORT[i]} ${Math.round(p*100)}%`:'').filter(Boolean).join(' · '):'<span class="dim">без якості</span>'}</td>
-    <td title="${d.tip.replace(/"/g,'&quot;')}" style="cursor:help">${fmt(d.unitCost)}<br><span class="tag">наведи — склад рецепту</span></td>
-    <td class="l">${d.matCities.join(', ')}</td><td class="l">${d.city}</td>
-    ${cell(d.fs,d.how==='fs')}${cell(d.so,d.how==='so',d.capped?'≈ середня':'')}
-    <td><b>${fmt(d.best)}</b>${d.hiShare>0.005?`<br><span class="tag">з урахуванням якості</span>`:''}</td>
+    <td>${d.tier}</td><td class="good"><b>${fmt(d.exp)}</b></td><td>${fmt(d.qty)}</td>
+    <td title="${d.tip.replace(/"/g,'&quot;')}" style="cursor:help">${fmt(d.unitCost)}<br><span class="tag">${d.matCities.join(', ')}</span>${d.miss?bankTag(d.miss):''}</td>
+    <td class="l">${d.city}<br><span class="tag">${howTxt(d.how)}</span></td>
+    <td title="${d.fs==null?'':'Продати одразу: '+fmt(d.fs)}${d.so==null?'':'\nОрдер на продажу: '+fmt(d.so)}" style="cursor:help"><b>${fmt(d.best)}</b>${d.hiShare>0.005?`<br><span class="tag">з урахуванням якості</span>`:d.how==='so'&&d.capped?'<br><span class="tag">≈ середня</span>':''}</td>
     <td class="${d.roi>150?'bad':d.roi>60?'warn':'good'}">${Math.round(d.roi)}</td>
-    <td class="dim">${d.focus==null?'—':fmt(d.focus)}</td>
-    <td class="${d.spf>0?'good':'dim'}">${d.spf==null?'—':d.spf.toFixed(1)}</td>
     <td class="${d.vol<3?'warn':''}">${d.vol<10?d.vol.toFixed(1):fmt(d.vol)}</td>${trustCell(d)}
-    <td>${fmt(d.qty)}</td><td class="good"><b>${fmt(d.exp)}</b></td></tr>`).join('');
+    <td class="l">${(spec(d)+mix(d)+saladTag(d.salad)).replace(/^<br>/,'')||'—'}</td>
+    <td class="${d.spf>0?'good':'dim'}">${d.spf==null?'—':`${d.spf.toFixed(1)}<br><span class="tag">фокусу на шт: ${fmt(d.focus)}</span>`}</td></tr>`).join('');
+  hideEmpty('headK','rowsK');
   markSort('headK',sortK);
 }
 $('rowsK').addEventListener('change',e=>{
@@ -1326,7 +1447,8 @@ async function runOrders(c){
   if(!all.length) throw Error('Ордерів ще немає: відкрий у грі на ринку вкладку зі своїми ордерами.');
   const names=await items(), ids=[...new Set(all.map(o=>o.Item))];
   const P={};
-  for(const p of await fetchAll('prices',ids,'.json?locations='+MARKETS.map(encodeURIComponent).join(','),'Ціни конкурентів',0,1)) ((P[p.item_id]??={})[p.quality]??={})[p.city]=p;
+  for(const p of await fetchAll('prices',ids,'.json?locations='+MARKETS.map(encodeURIComponent).join(','),'Ціни конкурентів',0,2)) ((P[p.item_id]??={})[p.quality]??={})[p.city]=p;
+  const hist=digestHistory(await fetchAll('history',ids,'.json?locations='+MARKETS.map(encodeURIComponent).join(',')+'&time-scale=24','Обсяги продажів',1,2)), tax=taxOf(c), fresh=x=>ageH(x)<=Math.max(12,c.maxAge);
   resO=all.map(o=>{
     const r=P[o.Item]?.[o.Q]?.[o.city]||{}, d={...o,id:o.Item,name:names[o.Item]||o.Item,tier:tierOf(o.Item),q:o.Q};
     d.best=o.Buy?r.buy_price_max:r.sell_price_min; d.bestAge=ageH(o.Buy?r.buy_price_max_date:r.sell_price_min_date); d.live=r.live;
@@ -1334,13 +1456,15 @@ async function runOrders(c){
     else if(o.Buy?d.best>o.Price:d.best<o.Price){d.status=2;d.tip=`перебили — постав ${fmt(o.Buy?d.best+1:d.best-1)}`}
     else {d.status=1;d.tip=o.Buy?'твоя ціна найвища':'ти найдешевший'}
     d.total=o.Price*o.Amount; d.left=(Date.parse(o.Expires)-Date.now())/36e5;
+    const H=hist[o.Item]?.[o.Q], h=H?.[o.city], s=o.Buy?null:bestSale(P[o.Item]?.[o.Q],H,CITIES.filter(x=>x!==o.city&&H?.[x]?.day>=1),tax,fresh);
+    [d.todo,d.todoCls]=orderAdvice(d,{tax,avg:h?.avg,vol:h?.day,ahead:r.sl?+stockUpTo(r.sl,o.Price-1):null,sellMin:fresh(r.sell_price_min_date)?r.sell_price_min:null,other:s&&{city:s.city,net:s.best}});
     return d;
   });
   renderO();
   const beaten=resO.filter(d=>d.status===2).length;
   return `Ордерів: ${resO.length}, перебили: ${beaten}.`;
 }
-const COLS_O=[['name','Предмет','l'],['tier','Тір'],['city','Місто','l'],['Buy','Тип','l'],['Price','Моя ціна'],['Amount','К-сть'],['total','Сума'],['best','Найкраща в місті'],['status','Статус','l'],['left','Діє ще']];
+const COLS_O=[['name','Предмет','l'],['tier','Тір'],['city','Місто','l'],['Buy','Тип','l'],['Price','Моя ціна'],['Amount','К-сть'],['total','Сума'],['best','Найкраща в місті'],['status','Статус','l'],['todo','Порада','l'],['left','Діє ще']];
 function renderO(){
   $('rowsO').innerHTML=sorted(resO,sortO).map(d=>`<tr>
     ${nameCell(d)}
@@ -1348,6 +1472,7 @@ function renderO(){
     <td class="l">${d.Buy?'купівля':'продаж'}</td><td><b>${fmt(d.Price)}</b></td><td>${fmt(d.Amount)}</td><td class="dim">${fmt(d.total)}</td>
     <td>${fmt(d.best)}${d.best?`<br><span class="tag">${d.live?'з гри, ':''}${ageTxt(d.bestAge)} тому</span>`:''}</td>
     <td class="l ${d.status===2?'bad':d.status===1?'good':'dim'}">${d.tip}</td>
+    <td class="l wrap ${d.todoCls||''}">${d.todo||'—'}</td>
     <td class="dim">${isFinite(d.left)?(d.left>48?Math.round(d.left/24)+' дн':Math.max(0,Math.round(d.left))+' год'):'—'}</td></tr>`).join('');
   markSort('headO',sortO);
 }
@@ -1385,12 +1510,12 @@ function renderJ(){
 }
 
 head('headV',COLS_V,sortV,renderV); head('headK',COLS_K,sortK,renderK); head('headO',COLS_O,sortO,renderO); head('headP',COLS_P,sortP,renderP); head('headW',COLS_W,sortW,renderW); head('headB',COLS_B,sortB,renderB); renderW(); head('headJ',COLS_J,sortJ,renderJ);
-initChart(); initTrips(); initCapital(); if(tab==='capital') drawCapital();
+initChart(); initTrips(); initCapital(); initIndustry(); initServers(); initShare(); initPhone(); if(tab==='capital') drawCapital();
 
 $('go').onclick=async()=>{
   const c=cfg(); localStorage.setItem('ao_cfg',JSON.stringify(c));
   $('go').disabled=true; prog(0,1);
-  try{ const msg=await ({trade:runTrade,plan:runPlan,bm:runBM,watch:runWatch,cheap:runCheap,vault:runVault,craft:runCraft,orders:runOrders,journal:runJournal,trips:runTrips,capital:runCapital})[tab](c); prog(1,1); say(msg+' Оновлено '+new Date().toLocaleTimeString(DATE_LOCALE)+'.') }
+  try{ const msg=await ({trade:runTrade,plan:runPlan,bm:runBM,watch:runWatch,cheap:runCheap,vault:runVault,craft:runCraft,orders:runOrders,journal:runJournal,trips:runTrips,capital:runCapital,refine:runRefine,enchant:runEnchant,farm:runFarm,servers:runServers})[tab](c); prog(1,1); say(msg+' Оновлено '+new Date().toLocaleTimeString(DATE_LOCALE)+'.') }
   catch(e){ say('Помилка: '+e.message,1) }
   $('go').disabled=false;
 };

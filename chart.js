@@ -123,13 +123,14 @@ async function openChart(id, q) {
 async function loadChart() {
   const { id, q } = chart;
   $('chartMsg').textContent = 'Завантажую історію цін…';
-  $('chartPlot').textContent = $('chartRows').textContent = '';
+  $('chartPlot').textContent = $('chartRows').textContent = $('weekPlot').textContent = $('weekMsg').textContent = '';
   try {
     const url = `${API}/history/${encodeURIComponent(id)}.json?locations=${PRICE_PLACES.map(encodeURIComponent).join(',')}&qualities=${q}&time-scale=24`;
     const rows = await get(url);
     if (chart.id !== id || chart.q !== q) return; // another item was opened meanwhile
     chart.rows = rows;
     drawChart();
+    drawWeek();
   } catch (e) { $('chartMsg').textContent = 'Помилка: ' + e.message }
 }
 function drawChart() {
@@ -164,7 +165,7 @@ function initChart() {
   document.addEventListener('click', e => { const b = e.target.closest?.('[data-chart]'); if (b) openChart(b.dataset.chart, b.dataset.q) });
   $('chartQ').onchange = () => { chart.q = +$('chartQ').value; loadChart() };
   $('chartDays').onchange = drawChart;
-  $('chartRows').onchange = e => { const p = e.target.dataset.place; if (p) { chart.on[e.target.checked ? 'add' : 'delete'](p); drawChart() } };
+  $('chartRows').onchange = e => { const p = e.target.dataset.place; if (p) { chart.on[e.target.checked ? 'add' : 'delete'](p); drawChart(); drawWeek() } };
   let wait = 0;
   addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => { if (chart.id) drawChart(); if (tab === 'capital') drawCapital() }, 150) });
 }

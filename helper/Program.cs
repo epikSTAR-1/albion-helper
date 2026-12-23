@@ -170,8 +170,26 @@ internal static class Program
             window.ExitApp();
         }
         destinyChanged = what => window.BeginInvoke(() => window.Notify(what));
+        var phone = new Phone(settings);
+        async Task AskPhone(string json)
+        {
+            var result = "failed";
+            try
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(json);
+                result = await phone.HandleAsync(doc.RootElement.GetProperty("action").GetString() ?? "", doc.RootElement.GetProperty("value").GetString() ?? "",
+                    Lang.L("Albion Helper підключено. Сюди приходитимуть ціни зі стеження.", "Albion Helper is connected. Your watchlist price alerts will arrive here."));
+            }
+            catch (Exception ex) when (ex is System.Text.Json.JsonException or KeyNotFoundException or InvalidOperationException)
+            {
+                // malformed request from the page
+            }
+            window.Notify("phone:" + System.Text.Json.JsonSerializer.Serialize(new { msg = result, Telegram = settings.TelegramKey is not null, Discord = settings.DiscordKey is not null }));
+        }
+        async Task AskPublic(string json) => window.Notify("got:" + await PublicData.AnswerAsync(json));
         window.PageAlert += text =>
         {
+            _ = phone.SendAsync("🔔 " + text);
             tray.ShowBalloonTip(8000, Lang.L("Albion Helper — ціна!", "Albion Helper — price!"), text.Length > 250 ? text[..250] : text, ToolTipIcon.Info);
             if (settings.AlertSound)
             {
@@ -253,6 +271,14 @@ internal static class Program
                     // malformed request from the page: ignore
                 }
                 window.Notify("settings:" + settings.ToJson(capture.OtherServer));
+            }
+            else if (msg.StartsWith("phone:", StringComparison.Ordinal))
+            {
+                _ = AskPhone(msg[6..]);
+            }
+            else if (msg.StartsWith("get:", StringComparison.Ordinal))
+            {
+                _ = AskPublic(msg[4..]);
             }
             else if (msg == "checkupdate")
             {

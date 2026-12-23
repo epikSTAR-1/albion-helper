@@ -13,14 +13,19 @@ It compares market prices and shows what to haul, flip or craft, and how much yo
 - **Round trip:** goods for the way there and for the way back, with silver per hour and a shopping checklist.
 - **My trips:** what the plan promised and what really came out.
 - **Reliability score:** every deal is marked 🟢🟡🔴 by price age, sales volume and distance from the usual price, with the reasons on hover.
-- **Price chart:** four weeks of real sale prices in every city.
+- **Price chart:** four weeks of real sale prices in every city, and the weekdays when the item is usually dearer.
 - **Black Market:** what to buy in the cities and sell in Caerleon, with a two-week price trend.
-- **Crafting:** what is profitable to craft, including quality, focus and your masteries.
+- **Crafting:** what is profitable to craft, including quality, focus and your masteries. Tells whether a salad pays off, and what you can make from your own bank.
+- **Refining:** what to refine and in which city, with or without focus, or whether to sell the raw material as it is.
+- **Enchanting:** buy a plain item, add runes, souls or relics, sell it for more.
+- **Island:** what to plant and breed, in silver per day.
 - **Cheap gear:** items listed far below their usual price.
-- **Watchlist:** a sound and a notification when a price reaches your target.
+- **Watchlist:** a sound and a notification when a price reaches your target, also on your phone through your own Telegram bot or Discord webhook.
 - **My bank:** what in your bank is worth selling, and where.
-- **My orders / Trade journal:** whether you have been outbid, and how much you really earned.
+- **My orders / Trade journal:** whether you have been outbid, whether relisting is worth its fee, and how much you really earned.
 - **Capital:** silver in orders, bank value and cash, with a daily graph.
+- **Servers:** how lively Europe, Americas and Asia are right now.
+- **Share a trip:** a picture of your route and profit for your friends.
 
 The interface is in English, Spanish, Polish, Portuguese and Ukrainian (⚙ Settings).
 
@@ -49,7 +54,7 @@ Then open the Transport tab and press **Search**. To fill "My bank", open your b
 
 **Your data.** Bank, orders, journal and settings stay on your PC in `%LOCALAPPDATA%\AlbionHelper`. The app does not upload them.
 
-**What it connects to.** Albion Online Data Project (prices), render.albiononline.com (icons), GitHub (item list and updates) and npcap.com (only if you install Npcap from the app).
+**What it connects to.** Albion Online Data Project (prices), render.albiononline.com (icons), gameinfo.albiononline.com and Steam (server activity, only when you open that tab), Telegram or Discord (only if you connect them, to send your own alerts), GitHub (item list and updates) and npcap.com (only if you install Npcap from the app).
 
 **The honest part.** This is an unofficial fan project. Sandbox Interactive has not reviewed or approved it, so nobody can promise you zero risk. The full source is here: read it, or build the app yourself.
 
@@ -81,14 +86,19 @@ Requirements: Windows, .NET 10 SDK.
 - **Рейс туди й назад:** товар на обидві дороги, срібло за годину і список покупок з галочками.
 - **Мої рейси:** що обіцяв план і що вийшло насправді.
 - **Надійність:** кожна угода має позначку 🟢🟡🔴 за свіжістю цін, кількістю продажів і відхиленням від звичайної ціни; причини видно при наведенні.
-- **Графік ціни:** чотири тижні реальних продажів у кожному місті.
+- **Графік ціни:** чотири тижні реальних продажів у кожному місті й дні тижня, коли річ зазвичай дорожча.
 - **Чорний ринок:** що купити в містах і здати в Caerleon, з трендом ціни за два тижні.
-- **Крафт:** що вигідно крафтити з урахуванням якості, фокусу й мастерок.
+- **Крафт:** що вигідно крафтити з урахуванням якості, фокусу й мастерок. Підкаже, чи окупиться салат і що можна зробити з власного банку.
+- **Рафінування:** що і в якому місті переробити, з фокусом чи без, або чи краще продати сировину.
+- **Зачарування:** купи звичайну річ, додай руни, душі чи релікти й продай дорожче.
+- **Острів:** що садити й кого вирощувати, у сріблі на день.
 - **Дешеві топ-речі:** речі, виставлені набагато дешевше за звичайну ціну.
-- **Стеження:** звук і повідомлення, коли ціна стала вигідною.
+- **Стеження:** звук і повідомлення, коли ціна стала вигідною, також на телефон через власного бота Telegram або вебхук Discord.
 - **Мій склад:** що з твого банку вигідно продати і де.
-- **Мої ордери / Журнал угод:** чи тебе не перебили і скільки ти реально заробив.
+- **Мої ордери / Журнал угод:** чи тебе не перебили, чи варто переставляти ордер і скільки ти реально заробив.
 - **Капітал:** срібло в ордерах, вартість складу й готівка, графік по днях.
+- **Сервери:** де зараз жвавіше: у Європі, Америці чи Азії.
+- **Поділитися рейсом:** картинка з маршрутом і прибутком для друзів.
 
 **Як встановити**
 

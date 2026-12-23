@@ -26,6 +26,9 @@ public sealed class Settings
     public string Region { get; set; } = Regions.Default;
     /// <summary>Interface language, one of <see cref="Lang.Codes"/>.</summary>
     public string Language { get; set; } = "en";
+    /// <summary>Phone alerts, encrypted for this Windows user (see <see cref="Phone"/>).</summary>
+    public string? TelegramKey { get; set; }
+    public string? DiscordKey { get; set; }
     /// <summary>First launch already asked about autostart.</summary>
     public bool Asked { get; set; }
 
@@ -98,5 +101,5 @@ public sealed class Settings
     }
 
     /// <param name="seenServer">World the running game is on, if it differs from the chosen one.</param>
-    public string ToJson(string? seenServer = null) => JsonSerializer.Serialize(new { Region, SeenServer = seenServer, Autostart, StartDataClient, AlertSound, CheckUpdates, LiveFeed, Language, Asked, DataClientInstalled, Version = Updater.CurrentText });
+    public string ToJson(string? seenServer = null) => JsonSerializer.Serialize(new { Region, SeenServer = seenServer, Autostart, StartDataClient, AlertSound, CheckUpdates, LiveFeed, Language, Asked, Telegram = TelegramKey is not null, Discord = DiscordKey is not null, DataClientInstalled, Version = Updater.CurrentText });
 }

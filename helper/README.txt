@@ -10,11 +10,15 @@ WHAT IT DOES
 - Reliability: every deal is marked green / yellow / red; hover the score to see why.
 - Price chart: click the small line icon next to an item name.
 - Capital: silver in orders + bank value + cash, with a daily graph.
-- Crafting: what is profitable to craft.
-- My orders: whether you have been outbid (open your market orders in the game).
+- Crafting: what is profitable to craft, whether a salad pays off, what you can make from your own bank.
+- Refining: what to refine and where, or whether to sell it raw.
+- Enchanting: buy a plain item, add runes / souls / relics, sell it for more.
+- Island: what to plant and breed, silver per day.
+- Servers: how lively each server is right now.
+- My orders: whether you have been outbid and whether relisting is worth it (open your market orders in the game).
 - Trade journal: how much you earned (open the sale/purchase mails in the game).
 - Black Market: what to buy on the market and sell to the Black Market in Caerleon (instant or buy order, 2-week trend).
-- Watchlist: sound + notification when an item gets cheaper/dearer than your price.
+- Watchlist: sound + notification when an item gets cheaper/dearer than your price; also on your phone (Settings: Telegram or Discord).
 - Server: pick Europe, Americas or Asia at the top left; each has its own data.
 - Settings: language (English, Spanish, Polish, Portuguese, Ukrainian), start with Windows, Albion Data Client, sound, updates.
 
@@ -57,11 +61,15 @@ Albion Helper — помічник для ринку Albion Online (Європа
 - «Надійність»: кожна угода позначена зеленим / жовтим / червоним; наведи мишку — побачиш причини.
 - Графік ціни: натисни маленький значок лінії біля назви предмета.
 - «Капітал»: срібло в ордерах + вартість складу + готівка, з графіком по днях.
-- «Крафт»: що вигідно крафтити.
-- «Мої ордери»: чи тебе не перебили (відкрий у грі свої ордери на ринку).
+- «Крафт»: що вигідно крафтити, чи окупиться салат, що можна зробити з власного банку.
+- «Рафінування»: що і де переробити, або чи краще продати сировину.
+- «Зачарування»: купи звичайну річ, додай руни / душі / релікти й продай дорожче.
+- «Острів»: що садити й кого вирощувати, срібло на день.
+- «Сервери»: де зараз жвавіше.
+- «Мої ордери»: чи тебе не перебили і чи варто переставляти ордер (відкрий у грі свої ордери на ринку).
 - «Журнал угод»: скільки заробив (відкрий у грі листи про продажі й покупки).
 - «Чорний ринок»: що купити на ринку й здати на чорний ринок у Caerleon.
-- «Стеження»: звук і повідомлення, коли предмет стане дешевшим/дорожчим за твою ціну.
+- «Стеження»: звук і повідомлення, коли предмет стане дешевшим/дорожчим за твою ціну; також на телефон («Налаштування»: Telegram або Discord).
 - Сервер: обери Європу, Америку чи Азію вгорі зліва; у кожного свої дані.
 - «Налаштування»: мова, запуск разом з Windows, Albion Data Client, звук, оновлення.
 

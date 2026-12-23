@@ -159,7 +159,7 @@ function renderR() {
       <td>${d.fastPlan ? input('fast', d.fast, '≈ ' + fmt(d.fastPlan)) : '<span class="dim">—</span>'}</td>
       <td class="${d.real == null ? 'dim' : d.real >= 0 ? 'good' : 'bad'}"><b>${d.real == null ? 'ще триває' : (d.real > 0 ? '+' : '') + fmt(d.real)}</b></td>
       <td class="${d.share == null ? 'dim' : d.share >= 80 ? 'good' : d.share >= 50 ? 'warn' : 'bad'}">${d.share == null ? '—' : Math.round(d.share)}</td>
-      <td>${done ? '' : `<button class="sec" data-end="${i}" title="Порахувати підсумок. Що не продалося досі, вважається непроданим.">Завершити</button> `}<button class="sec" data-drop="${i}" title="Видалити рейс">✕</button></td></tr>`;
+      <td>${done ? '' : `<button class="sec" data-end="${i}" title="Порахувати підсумок. Що не продалося досі, вважається непроданим.">Завершити</button> `}<button class="sec" data-share="${i}" title="Картинка з маршрутом і прибутком, щоб показати друзям">Поділитися</button> <button class="sec" data-drop="${i}" title="Видалити рейс">✕</button></td></tr>`;
   }).join('');
   markSort('headR', sortR);
   const done = resR.filter(d => d.real != null), exp = done.reduce((s, d) => s + d.exp, 0), real = done.reduce((s, d) => s + d.real, 0);
@@ -198,7 +198,8 @@ function initTrips() {
     saveTrips(); resR = matchTrips(); renderR();
   };
   $('rowsR').onclick = e => {
-    const { end, drop } = e.target.dataset;
+    const { end, drop, share } = e.target.dataset;
+    if (share != null) openShare(shareOfTrip(resR.find(d => d.trip === TRIPS[+share])));
     if (end != null) endTrip(+end);
     if (drop != null && confirm('Видалити цей рейс зі списку?')) { TRIPS.splice(+drop, 1); saveTrips(); resR = matchTrips(); renderR() }
   };

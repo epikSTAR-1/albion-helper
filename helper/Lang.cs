@@ -18,6 +18,7 @@ internal static class Lang
         ["Exit"] = ["Wyjście", "Salir", "Sair"],
         ["This is how a price alert sounds."] = ["Tak brzmi alert cenowy.", "Así suena un aviso de precio.", "É assim que soa um alerta de preço."],
         ["Albion Helper — price!"] = ["Albion Helper — cena!", "Albion Helper — ¡precio!", "Albion Helper — preço!"],
+        ["Albion Helper is connected. Your watchlist price alerts will arrive here."] = ["Albion Helper połączony. Tu będą przychodzić alerty cenowe z obserwowanych.", "Albion Helper está conectado. Aquí llegarán los avisos de precio de tu lista.", "Albion Helper conectado. Os alertas de preço da sua lista chegarão aqui."],
         ["Downloading the update…"] = ["Pobieram aktualizację…", "Descargando la actualización…", "Baixando a atualização…"],
         ["Installing…"] = ["Instaluję…", "Instalando…", "Instalando…"]
     };
