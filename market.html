@@ -668,6 +668,14 @@ document.querySelector('header').addEventListener('change',updCap);
 // each tab keeps its own last message, so a result never shows up above another table
 const STATUS={}, GO={plan:'Скласти рейс',watch:'Перевірити зараз',vault:'Оцінити склад',orders:'Перевірити ордери',journal:'Показати журнал',trips:'Оновити підсумки',capital:'Порахувати',servers:'Дізнатися'};
 function showStatus(t){if(!$('go').disabled) say(...(STATUS[t]||[`Натисни «${GO[t]||'Знайти'}».`]))}
+// Premium changes the tax: a tab with results worked out for the other tax is worked out again as soon as it is seen
+const RAN={};
+function refreshTax(){
+  const prem=$('prem').checked;
+  if($('go').disabled||RAN[tab]==null||RAN[tab]===prem||['watch','servers'].includes(tab)) return;
+  if(tab==='plan'&&routesP.some(r=>r.cart.some(x=>x.done))){ RAN.plan=prem; return say('Частину рейсу вже куплено, тому список лишився як був. Натисни «Скласти рейс», щоб скласти новий.') }
+  $('go').click();
+}
 function showFilters(){
   const card=$('hdr').querySelector('.card'), form=['watch','capital'].includes(tab), any=[...card.children].some(e=>!e.hidden), off=!form&&localStorage.getItem('ao_filters')==='off'; // there the card is a form, not filters
   card.hidden=!any||off; $('filtBtn').hidden=!any||form; $('filtBtn').textContent=off?'Показати фільтри':'Сховати фільтри';
@@ -690,6 +698,7 @@ function showTab(t){
   $('go').textContent=GO[t]||'Знайти';
   showStatus(t);
   $('go').hidden=SELF_RUN.includes(t); if(SELF_RUN.includes(t)&&!$('go').disabled) $('go').click();
+  refreshTax();
   if(t==='capital') drawCapital(); // the graph can only be measured while visible
 }
 for(const t of document.querySelectorAll('.tabs')) t.onclick=e=>{const b=e.target.closest('[data-tab]'); if(b){showTab(b.dataset.tab);updCap()}};
@@ -1532,12 +1541,14 @@ initChart(); initTrips(); initCapital(); initIndustry(); initMeld(); initServers
 
 $('go').onclick=async()=>{
   const c=cfg(); localStorage.setItem('ao_cfg',JSON.stringify(c));
-  $('go').disabled=true; prog(0,1);
+  $('go').disabled=true; prog(0,1); RAN[c.tab]=c.prem;
   try{ const msg=await ({trade:runTrade,plan:runPlan,bm:runBM,watch:runWatch,cheap:runCheap,vault:runVault,craft:runCraft,orders:runOrders,journal:runJournal,trips:runTrips,capital:runCapital,refine:runRefine,enchant:runEnchant,meld:runMeld,farm:runFarm,servers:runServers})[tab](c); prog(1,1); STATUS[c.tab]=[msg+' Оновлено '+new Date().toLocaleTimeString(DATE_LOCALE)+'.'] }
   catch(e){ STATUS[c.tab]=['Помилка: '+e.message,1] }
   $('go').disabled=false; showStatus(tab); setTimeout(()=>{if(!$('go').disabled) prog(0,1)},500);
   if(tab!==c.tab&&SELF_RUN.includes(tab)) $('go').click(); // opened while another search was running
+  else refreshTax();
 };
-$('prem').addEventListener('change',()=>{if(SELF_RUN.includes(tab)&&!$('go').disabled) $('go').click()});
+$('prem').addEventListener('change',()=>{updCap();refreshTax()});
+if(routesP.length) RAN.plan=$('prem').checked; // the plan kept from last time
 if(SELF_RUN.includes(tab)) $('go').click();
 </script></body></html>

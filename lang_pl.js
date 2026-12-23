@@ -635,4 +635,6 @@ window.DICT = {
 "{0}× руни, по {1}": "{0}× runy po {1}",
 "{0}× душі, по {1}": "{0}× dusze po {1}",
 "{0}× релікти, по {1}": "{0}× relikty po {1}",
+"Частину рейсу вже куплено, тому список лишився як був.": "Część kursu jest już kupiona, więc lista pozostała bez zmian.",
+"Натисни {0}, щоб скласти новий.": "Naciśnij {0}, aby ułożyć nowy.",
 };
